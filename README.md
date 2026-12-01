@@ -1,8 +1,8 @@
 # dsh-archive-favorites-forge
 
-> **功能描述**：DSH 对话管理工具箱：收藏常看会话、一键复制会话 ID 与记录文件路径；按闲置时长批量归档 —— 归档只写注册表标记、不搬动任何文件，默认同时把它们的快照账本送进系统回收站；收藏清单可搜索、可排序、可按有快照/无快照筛选；删除对话有二次确认与永久删除护栏；快照清理与孤儿缓存扫描都带实时进度；侧栏「未分组」可一键体检、可清理、默认隐藏。适配 DSH 内核 0.2.2-rc.1。
+> **功能描述**：DSH 对话管理工具箱，重点三件事：**① 对话上锁护隐私** —— 给任意对话设密码上锁，领导或外人凑过来只看得到一把锁、看不到你在聊什么，输入密码（或备用解锁方式）才能看；支持单条上锁/临时解锁/重新上锁/彻底解除，也能一键给整个工作区批量上锁，并设「N 分钟内免重复输入」的租赁时间。**② 撤回与编辑重发** —— 每条消息下方都能撤销整轮（连同这一轮改过的文件一起回滚快照）、编辑后重发。**③ 收藏** —— 收藏常看会话、一键复制会话 ID 与记录文件路径，收藏清单可搜索、可排序、可按有快照/无快照筛选。此外：按闲置时长批量归档（只写注册表标记、不搬文件，默认顺带把快照送进回收站）；删除对话有二次确认与永久删除护栏；快照清理带实时进度。适配 DSH 内核 0.2.3-alpha.2。
 >
-> **English**: Conversation management for DSH: star the sessions worth keeping and copy a session id plus its transcript path in one click; bulk-archive conversations idle for more than N hours — archiving only marks them, moving no file, and by default it also sends their snapshot ledgers to the Windows Recycle Bin; search, sort and filter the favourites list by whether a snapshot exists; delete a conversation behind a two-step confirm with a permanent-delete guard; watch live progress on snapshot cleanup and orphan-cache sweeps; diagnose and clean the sidebar "Ungrouped" bucket, hidden by default. Adapts DSH kernel 0.2.2-rc.1.
+> **English**: Conversation management for DSH, built around three things: **① lock conversations for privacy** — put a password on any conversation so a boss or a passer-by only sees a lock instead of what you are working on; enter the password (or the recovery phrase) to view it. Lock / unlock / fully-remove / relock a single conversation, bulk-lock a whole workspace in one click, and set a "no re-prompt for N minutes" lease. **② undo & edit-resend** — undo a whole turn (rolling back the files it rewrote via snapshots) and edit-then-resend from the buttons under every message. **③ favourites** — star the sessions worth keeping and copy a session id plus its transcript path in one click; search, sort and filter the favourites list by whether a snapshot exists. Plus: bulk-archive conversations idle for more than N hours (only marks them, moving no file, by default also sending their snapshot ledgers to the Windows Recycle Bin); delete a conversation behind a two-step confirm with a permanent-delete guard; watch live progress on snapshot cleanup. Adapts DSH kernel 0.2.3-alpha.2.
 
 
 **Favourites, copy id+path, per-session delete, idle batch archive, a favourites
@@ -14,7 +14,7 @@ feature. It edits **no official file**.
 
 [![npm](https://img.shields.io/badge/npm-dsh--archive--favorites--forge-cb3837?logo=npm)](https://www.npmjs.com/package/dsh-archive-favorites-forge)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-%E2%89%A5%200.2.2--rc.1-4f46e5)](https://github.com/loyalchiiina/dsh-archive-favorites-forge)
+[![DSH](https://img.shields.io/badge/DSH-%E2%89%A5%200.2.3--alpha.2-4f46e5)](https://github.com/loyalchiiina/dsh-archive-favorites-forge)
 
 English | [简体中文](README.zh.md)
 
@@ -22,59 +22,63 @@ English | [简体中文](README.zh.md)
 
 ## Screenshots
 
-**0. Lock a conversation** — set a password on any conversation; anyone opening it only sees a lock and must enter the password (or the recovery phrase) to see the content. Three-state actions in the session-row 「…」 menu (lock / unlock / fully-remove / relock); one-click bulk lock / unlock / relock / fully-remove for a whole workspace; a locked conversation cannot be archived until it is fully unlocked:
+**1. Lock a conversation (privacy)** — lock any conversation so nosy colleagues or a
+boss glancing at your screen only see a lock, not what you were working on. The
+session-row 「…」 menu carries the three-state entries (lock conversation / unlock
+conversation / fully-remove lock / relock), right next to favourite:
 
-![Session menu (lock states)](assets/21-session-menu-lock.png)
+![Session menu — lock and favourite](assets/21-session-menu-lock.png)
 
-![Locked conversation mask](assets/20-locked-mask.png)
-
-**0. Workspace 「…」 menu — bulk lock** — lock / unlock / relock / fully-remove a whole workspace at once (applies to unarchived conversations only):
+**2. Workspace 「…」 menu — bulk lock** — lock / unlock / relock / fully-remove a
+whole workspace at once, so you can hide an entire project (unarchived conversations
+only):
 
 ![Workspace menu bulk lock](assets/23-workspace-menu.png)
 
-**0. Lock settings tab** — Settings → 归档助手 → the dedicated 「对话上锁」 tab: set the "no re-prompt for N minutes" lease and manage locked conversations row by row (re-lock now / remove):
+**3. Lock & recent settings tab** — Settings → 归档助手 → 「其他设置」: set the
+"no re-prompt for N minutes" lease, manage locked conversations row by row (re-lock
+now / remove), and tune the 「最近对话」 grouping (window size and count):
 
-![Lock settings tab](assets/24-lock-settings-panel.png)
+![Other settings tab](assets/24-lock-settings-panel.png)
 
-**1. The session menu** — favourite / unfavourite, copy id + path and continue-in-a-new-window added to the shipped 「…」 menu; pin, rename, fork and archive stay on the official rows:
-
-![Session context menu](assets/15-context-menu.png)
-
-**2. Favourites and filters** — two extra rows in the official 筛选会话 group, narrowing the sidebar to favourites that are archived and to favourites that are not. The same menu carries grouping and ordering:
+**4. Favourites and filters** — two extra rows in the official 筛选会话 group narrow
+the sidebar to favourites that are archived and to favourites that are not. The same
+menu carries grouping and ordering:
 
 ![View options and favourites filters](assets/22-view-options.png)
 
-**3. Quick start** — the landing panel of Settings → 归档助手: three things to keep apart (archive / delete snapshots / delete the conversation), what each of the seven panels does, and the three safety rules. Opening the page scans nothing:
+**5. Quick start** — the landing panel of Settings → 归档助手: three things to keep
+apart (archive / delete snapshots / delete the conversation), what each panel does,
+and the safety rules. Opening the page scans nothing:
 
 ![Quick start](assets/03-quick-start.png)
 
-**4. Batch archive** — pick un-archived conversations by idle time; the six-column table carries real size, idle age, file count, workspace and timestamp. The 「归档后顺带删除这些对话的快照」 switch at the bottom is on by default:
+**6. Batch archive** — pick un-archived conversations by idle time; the six-column
+table carries real size, idle age, file count, workspace and timestamp. The
+「归档后顺带删除这些对话的快照」 switch at the bottom is on by default:
 
 ![Batch archive](assets/09-batch-archive.png)
 
-**5. Delete archived** — lists only archived conversations that are not favourites, behind a red button and two confirmations. The title says outright that this delete is permanent and never reaches the Recycle Bin:
-
-![Delete archived](assets/11-archive-delete.png)
-
-**6. Snapshot cleanup** — measures what each session history-file occupies, then sends the ticked ones to the Windows Recycle Bin (recoverable). Favourites are never part of the deletable list:
+**7. Snapshot cleanup** — measures what each session history-file occupies, then
+sends the ticked ones to the Windows Recycle Bin (recoverable). Favourites are never
+part of the deletable list:
 
 ![Snapshot cleanup](assets/10-snapshot-cleanup.png)
 
-**7. The favourites list** — favourites are never part of the batch-delete list, but their snapshots can be cleared: tick rows and use 「取消所选收藏」 to unfavourite them in one go, or clear a single row's snapshots, and a three-way result reports 「已清快照 X / 无快照可清 Y / 失败 Z」 (a 0 B release simply means that row had no `history-file/` to remove). Each row shows the whole session directory's size, idle time, file count and last update; the list can be sorted and filtered by size band (<1 / 1–5 / 5–10 / 10–20 / >20 MB). The card totals its rows as 「共占 Z（整会话目录，非可删快照）」 — a whole-directory measurement, not snapshot bytes, so it is not comparable to 快照清理's figure.
+**8. The favourites list** — favourites are never part of the batch-delete list, but
+their snapshots can be cleared in one go. Each row shows the whole session
+directory's size, idle time, file count and last update, and the list can be sorted
+and filtered by size band:
 
 ![Favourites list](assets/13-favourites-list.png)
 
-**8. The per-turn buttons** — 复制 → ↺ undo → ✏️ edit-and-resend → 🗑 delete under every human message, including the messages you interject mid-turn:
+**9. Per-turn buttons — undo & edit-resend** — 复制 → ↺ undo → ✏️ edit-and-resend →
+🗑 delete under every human message, including the messages you interject mid-turn;
+undo also rolls back the files the assistant rewrote during that turn:
 
 ![Turn actions](assets/18-turn-actions.png)
 
-### 9. Permanent-delete confirmation
-
-![Permanent delete confirmation](assets/16-permanent-delete-confirm.png)
-
-Deleting a conversation shows a red confirm step naming exactly what it wipes. There is no silent permanent delete.
-
-### 10. Undo-turn — demo
+### Undo-turn — demo
 
 ![Undo-turn demo](assets/17-undo-turn.gif)
 
@@ -85,12 +89,6 @@ back to, so its meaning is **empty the whole conversation back to the start** (o
 the system prompt survives): the dialog is titled 「撤回第 1 轮」, and confirming it
 opens a blank new conversation that **keeps the agent preset you were using** and
 **puts your first message back into the input box**, ready to edit and resend.
-
-### 11. Cache and ungrouped
-
-![Cache and ungrouped](assets/12-cache-ungrouped.png)
-
-The ungrouped health check and the orphan-cache sweep — the two read-mostly panels that never touch your conversations.
 
 ---
 

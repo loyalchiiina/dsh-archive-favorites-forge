@@ -1,16 +1,18 @@
 # dsh-archive-favorites-forge
 
-**给 DSH 的对话加上收藏、复制 ID+路径、单条删除、批量归档闲置对话、收藏筛选、对话上锁（口令保护隐私），以及「编辑重发 / 撤销整轮 + 文件自动快照回滚」 —— 全部挂在官方插槽上，不改官方一行代码。**
-适配 DSH 内核 0.2.2-rc.1。
+**给 DSH 的对话管理工具箱，重点三件事：① 对话上锁护隐私 —— 领导或外人凑过来只看得到一把锁，输入口令（或解锁短语）才能看；② 撤回整轮（连同改过的文件一起快照回滚）与编辑重发；③ 收藏 + 复制 ID+路径。** 另外还有批量归档闲置对话、单条删除、快照清理等，全部挂在官方插槽上，不改官方一行代码。
+适配 DSH 内核 0.2.3-alpha.2。
 
-**Favorites, copy id+path, per-session delete, idle batch archive, a favourites
-filter, per-conversation password lock (privacy guard), and edit-resend /
-undo-turn with automatic file rollback for DeepSeek Harness — additive slot
-extensions over the shipped archive feature, editing no official file.**
+**A conversation toolbox for DeepSeek Harness built around three things: ① lock a
+conversation for privacy so a boss or a passer-by only sees a lock; ② undo a whole
+turn (rolling back the files it rewrote via snapshots) and edit-then-resend;
+③ favourites plus one-click copy of the session id and transcript path.** Plus idle
+batch archive, per-session delete, snapshot cleanup — additive slot extensions over
+the shipped archive feature, editing no official file.
 
 [![npm](https://img.shields.io/badge/npm-dsh--archive--favorites--forge-cb3837?logo=npm)](https://www.npmjs.com/package/dsh-archive-favorites-forge)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-%E2%89%A5%200.2.2--rc.1-4f46e5)](https://github.com/loyalchiiina/dsh-archive-favorites-forge)
+[![DSH](https://img.shields.io/badge/DSH-%E2%89%A5%200.2.3--alpha.2-4f46e5)](https://github.com/loyalchiiina/dsh-archive-favorites-forge)
 
 [English](README.md) | 简体中文
 
@@ -18,57 +20,41 @@ extensions over the shipped archive feature, editing no official file.**
 
 ## 效果图
 
-**ⓠ 对话上锁** —— 给任意对话设一个口令，别人打开只会看到一把锁，必须输入口令（或解锁短语）才能看到内容。在侧栏会话行「…」菜单三态操作（上锁 / 解除 / 彻底解除 / 重新上锁）；整个工作区可一键上锁 / 解锁 / 重新上锁 / 彻底解除；上锁的对话必须先彻底解锁才能归档：
+**① 对话上锁（护隐私）** —— 给任意对话设一个口令，领导或外人凑过来只会看到一把锁、看不到你在聊什么，必须输入口令（或解锁短语）才能看到内容。在侧栏会话行「…」菜单三态操作（上锁对话 / 解除上锁 / 彻底解除并清除口令 / 重新上锁），就在「收藏对话」旁边；上锁的对话必须先彻底解锁才能归档：
 
-![侧栏会话菜单（对话上锁三态）](assets/21-session-menu-lock.png)
+![侧栏会话菜单（上锁与收藏）](assets/21-session-menu-lock.png)
 
-![已上锁遮罩效果](assets/20-locked-mask.png)
-
-**⓪ 工作区「…」菜单一键批量上锁** —— 对一个工作区一次性上锁 / 解锁 / 重新上锁 / 彻底解除（只作用于未归档对话）：
+**② 工作区「…」菜单一键批量上锁** —— 对一个工作区一次性上锁 / 解锁 / 重新上锁 / 彻底解除（只作用于未归档对话），整个项目一键藏起来：
 
 ![工作区菜单一键批量上锁](assets/23-workspace-menu.png)
 
-**⓪ 对话上锁设置栏** —— 设置 → 归档助手 → 「对话上锁」独立一栏：设「解锁后免输的时长」，并管理已上锁的对话（逐条「立即重新上锁 / 解除」）：
+**③ 上锁与最近对话设置栏** —— 设置 → 归档助手 → 「其他设置」：设「解锁后免输的时长」，管理已上锁的对话（逐条「立即重新上锁 / 解除」），并可调「最近对话」分组的窗口与条数：
 
-![对话上锁设置栏](assets/24-lock-settings-panel.png)
+![其他设置栏](assets/24-lock-settings-panel.png)
 
-**① 侧栏会话菜单** —— 在官方「…」菜单里新增收藏 / 取消收藏、复制 ID + 路径、新窗口继续对话；置顶、重命名、分叉会话、归档会话沿用官方行：
-
-![侧栏会话菜单](assets/15-context-menu.png)
-
-**② 收藏与筛选** —— 在官方「筛选会话」分组里新增两行，把侧栏收窄到「已归档的收藏」与「未归档的收藏」；同一菜单里还有分组方式与排序方式：
+**④ 收藏与筛选** —— 在官方「筛选会话」分组里新增两行，把侧栏收窄到「已归档的收藏」与「未归档的收藏」；同一菜单里还有分组方式与排序方式：
 
 ![收藏与筛选](assets/22-view-options.png)
 
-**③ 快速上手** —— 设置 → 归档助手 的落地页：先分清三件事（归档 / 删快照 / 删对话），再讲七栏各管什么，最后是三条安全底线。页面打开时不扫盘：
+**⑤ 快速上手** —— 设置 → 归档助手 的落地页：先分清三件事（归档 / 删快照 / 删对话），再讲各栏各管什么，最后是安全底线。页面打开时不扫盘：
 
 ![快速上手](assets/03-quick-start.png)
 
-**④ 批量归档** —— 按闲置时长挑出未归档对话，六列表格带真实的大小 / 时长 / 文件数 / 工作区 / 时间；底部「归档后顺带删除这些对话的快照」默认开启：
+**⑥ 批量归档** —— 按闲置时长挑出未归档对话，六列表格带真实的大小 / 时长 / 文件数 / 工作区 / 时间；底部「归档后顺带删除这些对话的快照」默认开启：
 
 ![批量归档](assets/09-batch-archive.png)
 
-**⑤ 删除归档** —— 只列归档区里没收藏的对话，红按钮 + 两步确认；标题直接写明这是永久删除、进不了回收站：
-
-![删除归档](assets/11-archive-delete.png)
-
-**⑥ 快照清理** —— 统计各会话 history-file 占了多少，勾选后删进 Windows 回收站（可恢复）；收藏的对话不计入可删列表：
+**⑦ 快照清理** —— 统计各会话 history-file 占了多少，勾选后删进 Windows 回收站（可恢复）；收藏的对话不计入可删列表：
 
 ![快照清理](assets/10-snapshot-cleanup.png)
 
-**⑦ 收藏清单** —— 收藏项永远不参与「批量删对话」，但可勾选后一键「取消所选收藏」，也可逐行单独「删快照」；删除回执分三档「已清快照 X / 无快照可清 Y / 失败 Z」（释放 0 B 只表示该行没有 `history-file/` 可删，不是失败）。每行给出整个会话目录的大小、不活跃时长、文件数与最后更新时间，支持排序及按大小分档筛选（<1 / 1–5 / 5–10 / 10–20 / >20 MB）；汇总行写「共占 Z（整会话目录，非可删快照）」：
+**⑧ 收藏清单** —— 收藏项永远不参与「批量删对话」，但可勾选后一键「取消所选收藏」，也可逐行单独「删快照」。每行给出整个会话目录的大小、不活跃时长、文件数与最后更新时间，支持排序及按大小分档筛选：
 
 ![收藏清单](assets/13-favourites-list.png)
 
-**⑧ 每条消息下的按钮** —— 复制 → ↺ 撤销 → ✏️ 编辑重发 → 🗑 删除，挂在每一条人类消息下面，**包括回合进行中插话的那些消息**：
+**⑨ 每条消息下的按钮（撤回 / 编辑重发）** —— 复制 → ↺ 撤销 → ✏️ 编辑重发 → 🗑 删除，挂在每一条人类消息下面，**包括回合进行中插话的那些消息**；撤销整轮时会连同这一轮被改写过的文件一起快照回滚：
 
 ![消息按钮](assets/18-turn-actions.png)
-
-### ⑨. 永久删除二次确认
-
-![永久删除二次确认](assets/16-permanent-delete-confirm.png)
-
-删除对话会先弹一个红色确认，写清到底抹掉什么。没有静默永久删除。
 
 ### ⑩. 撤销此轮与撤回第 1 轮
 
@@ -80,12 +66,6 @@ extensions over the shipped archive feature, editing no official file.**
 **整条对话清空回到起点**（只保留系统提示）：确认框标题写的是「撤回第 1 轮」，
 确认后会跳到一个空白新对话页，**沿用撤回前的智慧体预设**，
 并把你第一句话**放回输入框**，改一改就能重发。
-
-### ⑪. 缓存与未分组
-
-![缓存与未分组](assets/12-cache-ungrouped.png)
-
-未分组体检与孤儿缓存扫描 —— 两个以只读为主、从不碰你对话的面板。
 
 ---
 
