@@ -1,12 +1,12 @@
 # dsh-archive-favorites-forge
 
-**给 DSH 的对话加上收藏、复制 ID+路径、单条删除、批量归档闲置对话、收藏筛选，以及「编辑重发 / 撤销整轮 + 文件自动快照回滚」 —— 全部挂在官方插槽上，不改官方一行代码。**
+**给 DSH 的对话加上收藏、复制 ID+路径、单条删除、批量归档闲置对话、收藏筛选、对话上锁（口令保护隐私），以及「编辑重发 / 撤销整轮 + 文件自动快照回滚」 —— 全部挂在官方插槽上，不改官方一行代码。**
 适配 DSH 内核 0.2.2-rc.1。
 
 **Favorites, copy id+path, per-session delete, idle batch archive, a favourites
-filter, and edit-resend / undo-turn with automatic file rollback for DeepSeek
-Harness — additive slot extensions over the shipped archive feature, editing no
-official file.**
+filter, per-conversation password lock (privacy guard), and edit-resend /
+undo-turn with automatic file rollback for DeepSeek Harness — additive slot
+extensions over the shipped archive feature, editing no official file.**
 
 [![npm](https://img.shields.io/badge/npm-dsh--archive--favorites--forge-cb3837?logo=npm)](https://www.npmjs.com/package/dsh-archive-favorites-forge)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
@@ -18,15 +18,29 @@ official file.**
 
 ## 效果图
 
+**ⓠ 对话上锁** —— 给任意对话设一个口令，别人打开只会看到一把锁，必须输入口令（或解锁短语）才能看到内容。在侧栏会话行「…」菜单三态操作（上锁 / 解除 / 彻底解除 / 重新上锁）；整个工作区可一键上锁 / 解锁 / 重新上锁 / 彻底解除；上锁的对话必须先彻底解锁才能归档：
+
+![侧栏会话菜单（对话上锁三态）](assets/21-session-menu-lock.png)
+
+![已上锁遮罩效果](assets/20-locked-mask.png)
+
+**⓪ 工作区「…」菜单一键批量上锁** —— 对一个工作区一次性上锁 / 解锁 / 重新上锁 / 彻底解除（只作用于未归档对话）：
+
+![工作区菜单一键批量上锁](assets/23-workspace-menu.png)
+
+**⓪ 对话上锁设置栏** —— 设置 → 归档助手 → 「对话上锁」独立一栏：设「解锁后免输的时长」，并管理已上锁的对话（逐条「立即重新上锁 / 解除」）：
+
+![对话上锁设置栏](assets/24-lock-settings-panel.png)
+
 **① 侧栏会话菜单** —— 在官方「…」菜单里新增收藏 / 取消收藏、复制 ID + 路径、新窗口继续对话；置顶、重命名、分叉会话、归档会话沿用官方行：
 
 ![侧栏会话菜单](assets/15-context-menu.png)
 
 **② 收藏与筛选** —— 在官方「筛选会话」分组里新增两行，把侧栏收窄到「已归档的收藏」与「未归档的收藏」；同一菜单里还有分组方式与排序方式：
 
-![收藏与筛选](assets/14-view-options-menu.png)
+![收藏与筛选](assets/22-view-options.png)
 
-**③ 快速上手** —— 设置 → 归档助手 的落地页：先分清三件事（归档 / 删快照 / 删对话），再讲六栏各管什么，最后是三条安全底线。页面打开时不扫盘：
+**③ 快速上手** —— 设置 → 归档助手 的落地页：先分清三件事（归档 / 删快照 / 删对话），再讲七栏各管什么，最后是三条安全底线。页面打开时不扫盘：
 
 ![快速上手](assets/03-quick-start.png)
 
@@ -58,7 +72,7 @@ official file.**
 
 ### ⑩. 撤销此轮与撤回第 1 轮
 
-![撤销此轮确认](assets/17-undo-turn-confirm.png)
+![撤销此轮效果演示](assets/17-undo-turn.gif)
 
 「撤销此轮」会先问一句再回滚，并说清会撤掉什么。
 
@@ -86,7 +100,7 @@ AI 改过的文件也**没有任何回滚**；长对话聊到上下文爆掉时*
 ## 功能总览
 
 > 下面带「设置 → 归档助手」的功能，全部收在**一个页面的一排功能按钮**里：
-> 点「快速上手 / 批量归档 / 删除归档 / 快照清理 / 缓存与未分组 / 收藏清单」中的任意一个，
+> 点「快速上手 / 对话上锁 / 批量归档 / 删除归档 / 快照清理 / 缓存与未分组 / 收藏清单」中的任意一个，
 > 下方只显示那一个面板，其余隐藏（不卸载，所以刚跑完的统计切走再回来还在）。
 > 选中的功能会被记住，下次打开还停在同一页；第一次打开落在「快速上手」。
 
@@ -114,6 +128,7 @@ AI 改过的文件也**没有任何回滚**；长对话聊到上下文爆掉时*
 | ⑳ | **GitHub Star 入口**：设置页「快照清理」标题行右端（统计按钮左侧）、以及「归档助手」页头右侧（刷新按钮左侧，所有 tab 可见）各一个小星标；地址取自 `package.json` 的 `repository.url`（回退 `homepage`，**不硬编码**），点击经宿主 `shell.openExternal` 打开，白名单只放行 `https:` + 精确 `github.com` / `www.github.com` | 设置 → 归档助手 |
 | ㉒ | **billion-context 缓存清理**：清上下文压缩插件自己攒下的缓存——检索图片（随用随重建）、轮转日志、可重建的概览/模型清单；`instances/`、`writers/`、`prefix-affinity.json` 等状态文件**一律保留**。先只读扫描，再试算，再清理到 Windows 回收站，带实时进度；「保留天数」默认 0 天（全部可清），可改 1/3/7 天 | 设置 → 归档助手 → 缓存与未分组 |
 | ㉑ | **隐藏定时任务**：**只要某个会话与定时任务有关（为任务预留、是任务的投递目标、或被任务触及），该会话就隐藏**；判定与时间无关 —— **未到点、刚到点、早已到点都一样隐藏，不会弹回来**。想看的时候把开关关掉，被隐藏的会话即刻全部恢复显示（无需刷新）。这是**独立开关，不与上一组 5 个互斥项混**（那 5 个是「筛选」，这个是「藏起来看不着」）；默认开，只对未归档会话生效（已归档会话走另一套过滤） | 视图选项 → 筛选会话 |
+| ㉓ | **对话上锁（隐私保护）**：给任意对话设一个口令，别人打开该对话只会看到一把锁，必须输入正确口令才能看到内容；忘记口令时可用解锁短语恢复。口令只存加盐哈希、服务端校验，不保存明文。三态操作：未锁→「上锁对话」、已锁→「解除对话锁」（转租约）/「彻底解除对话锁」（删记录，需口令）、租约中→「重新上锁」（免口令）—— 租约到期自动回锁。**工作区「…」菜单**提供一键批量上锁 / 解锁 / 重新上锁 / 彻底解除（只对未归档对话生效）。**上锁的对话必须先彻底解除才能归档**（归档入口会拦截并提示）。锁状态存独立锁表，与归档标记完全无关 | 侧栏会话行「…」菜单 / 工作区「…」菜单 |
 
 ## 安装
 
@@ -493,7 +508,7 @@ case "default": return !archived.has(session.id)           // ③ 已归档排�
 
 ### 设置页的分页边界
 
-- 六个功能是**同一个页面的六个面板**，不是六个独立页面：地址栏不变，刷新后靠
+- 七个功能是**同一个页面的七个面板**，不是七个独立页面：地址栏不变，刷新后靠
   `localStorage` 的 `dsh-aff-settings-view` 回到上次那个。
 - 清掉浏览器本地存储（或换了 profile）会回到第一个面板「快速上手」，不会丢数据。
 - 未选中的面板只是 `display:none`，它们的卡片组件仍然挂载着；如果你在「快照清理」

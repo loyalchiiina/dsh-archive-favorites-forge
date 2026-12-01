@@ -22,15 +22,29 @@ English | [简体中文](README.zh.md)
 
 ## Screenshots
 
+**0. Lock a conversation** — set a password on any conversation; anyone opening it only sees a lock and must enter the password (or the recovery phrase) to see the content. Three-state actions in the session-row 「…」 menu (lock / unlock / fully-remove / relock); one-click bulk lock / unlock / relock / fully-remove for a whole workspace; a locked conversation cannot be archived until it is fully unlocked:
+
+![Session menu (lock states)](assets/21-session-menu-lock.png)
+
+![Locked conversation mask](assets/20-locked-mask.png)
+
+**0. Workspace 「…」 menu — bulk lock** — lock / unlock / relock / fully-remove a whole workspace at once (applies to unarchived conversations only):
+
+![Workspace menu bulk lock](assets/23-workspace-menu.png)
+
+**0. Lock settings tab** — Settings → 归档助手 → the dedicated 「对话上锁」 tab: set the "no re-prompt for N minutes" lease and manage locked conversations row by row (re-lock now / remove):
+
+![Lock settings tab](assets/24-lock-settings-panel.png)
+
 **1. The session menu** — favourite / unfavourite, copy id + path and continue-in-a-new-window added to the shipped 「…」 menu; pin, rename, fork and archive stay on the official rows:
 
 ![Session context menu](assets/15-context-menu.png)
 
 **2. Favourites and filters** — two extra rows in the official 筛选会话 group, narrowing the sidebar to favourites that are archived and to favourites that are not. The same menu carries grouping and ordering:
 
-![View options and favourites filters](assets/14-view-options-menu.png)
+![View options and favourites filters](assets/22-view-options.png)
 
-**3. Quick start** — the landing panel of Settings → 归档助手: three things to keep apart (archive / delete snapshots / delete the conversation), what each of the six panels does, and the three safety rules. Opening the page scans nothing:
+**3. Quick start** — the landing panel of Settings → 归档助手: three things to keep apart (archive / delete snapshots / delete the conversation), what each of the seven panels does, and the three safety rules. Opening the page scans nothing:
 
 ![Quick start](assets/03-quick-start.png)
 
@@ -60,9 +74,9 @@ English | [简体中文](README.zh.md)
 
 Deleting a conversation shows a red confirm step naming exactly what it wipes. There is no silent permanent delete.
 
-### 10. Undo-turn confirmation
+### 10. Undo-turn — demo
 
-![Undo turn confirmation](assets/17-undo-turn-confirm.png)
+![Undo-turn demo](assets/17-undo-turn.gif)
 
 「撤销此轮」 asks before rolling the session back, and shows what will be removed.
 
@@ -127,6 +141,7 @@ so it composes with the shipped UI instead of patching it.
 | ⑳ | **GitHub Star 入口**：设置页「快照清理」标题行右端、以及「归档助手」页头右侧各一个小星标；地址取自 `package.json` 的 `repository.url`（回退 `homepage`，**不硬编码**），点击经宿主 `shell.openExternal` 打开，白名单只放行 `https:` + 精确 `github.com` / `www.github.com` | **GitHub star link** — a small star in the 「快照清理」 card header and in the 归档助手 page header; the URL comes from `package.json` `repository.url` (falling back to `homepage`, **never hard-coded**), opened through the host's `shell.openExternal`, allow-listed to `https:` plus the exact hosts `github.com` / `www.github.com` |
 | ㉒ | **billion-context cache cleanup** — clears the context-compression plugin's own caches: retrieval images (rebuilt on demand), rotated logs, rebuildable overview / model-catalog files; state files such as `instances/`, `writers/` and `prefix-affinity.json` are **never touched**. Read-only scan first, then a dry run, then deletion to the Windows recycle bin with live progress; the retention window defaults to 0 days (everything eligible) and can be 1/3/7 | **billion-context cache** — Settings → 归档助手 → 缓存与未分组 |
 | ㉑ | **隐藏定时任务**：**只要某个会话与定时任务有关（为任务预留、是任务的投递目标、或被任务触及），该会话就隐藏**；判定与时间无关 —— **未到点、刚到点、早已到点都一样隐藏，不会弹回来**。想看的时候把开关关掉，被隐藏的会话即刻全部恢复显示（无需刷新）。这是**独立开关，不与上一组 5 个互斥项混**（那 5 个是「筛选」，这个是「藏起来看不着」）；默认开，只对未归档会话生效（已归档会话走另一套过滤） | **Hide scheduled tasks** — when the toggle is on, **any session tied to a scheduled task — reserved for one, delivered into by one, or merely touched by one — is hidden**. The rule is time-independent: **a session stays hidden whether its task is not yet due, just became due, or long overdue, and nothing pops back into the sidebar when a timer fires.** Turn the toggle off whenever you want to look — every hidden session reappears immediately, no refresh needed. It is a **separate switch**, not part of the five exclusive filter rows (those five filter, this one just hides); on by default, applies to unarchived conversations only (archived ones are filtered separately) |
+| ㉓ | **对话上锁（隐私保护）**：给任意对话设一个口令，别人打开该对话只会看到一把锁，必须输入正确口令才能看到内容；忘记口令时可用解锁短语恢复。口令只存加盐哈希、服务端校验，不保存明文。三态操作：未锁→「上锁对话」、已锁→「解除对话锁」（转租约）/「彻底解除对话锁」（删记录，需口令）、租约中→「重新上锁」（免口令）—— 租约到期自动回锁。**工作区「…」菜单**提供一键批量上锁 / 解锁 / 重新上锁 / 彻底解除（只对未归档对话生效）。**上锁的对话必须先彻底解除才能归档**（归档入口会拦截并提示）。锁状态存独立锁表，与归档标记完全无关 | **Lock a conversation (privacy)** — set a password on any conversation; anyone opening it only sees a lock and must enter the correct password to see the content (a recovery phrase restores access if the password is forgotten). The password is stored only as a salted hash and verified server-side; plaintext is never saved. Three-state actions: unlocked → "Lock conversation"; locked → "Unlock conversation" (grants a lease) / "Fully remove lock" (deletes the record, needs password); leased → "Re-lock" (no password) — the lease auto-relocks on expiry. The **workspace 「…」 menu** offers one-click bulk lock / unlock / relock / fully-remove (unarchived conversations only). **A locked conversation cannot be archived until it is fully unlocked** (the archive entry is guarded with a prompt). Lock state lives in a separate lock table, fully independent of the archive flag | Session row 「…」 menu / workspace 「…」 menu |
 
 ### Where each feature lives
 
@@ -594,7 +609,7 @@ this card archives also has its `history-file/` ledger sent to the Windows recyc
 
 ### Limits of the settings switcher
 
-- The six functions are six PANELS of one page, not six routes: the address
+- The seven functions are seven PANELS of one page, not seven routes: the address
   does not change, and a reload lands on the last panel thanks to
   `dsh-aff-settings-view` in `localStorage`.
 - Clearing site data (or switching profile) falls back to the first panel

@@ -1,3 +1,181 @@
+## 1.4.7 — 2026-12-01 · 对话上锁卡片移到快速上手页顶部
+
+- 上锁设置卡片从「快速上手」页中段移到该页最顶部（标题与上手引导之上），打开即见。
+## 1.4.6 — 2026-12-01 · 对话上锁设置放回快速上手页
+
+- 撤销 1.4.5 的独立「对话上锁」页签：上锁设置卡片重新并入「快速上手」页（置于上手引导之上），侧栏不再多一栏，功能按钮回到六栏。
+- 效果图/封面/文案保持 1.4.5 的内容不变。
+## 1.4.5 — 2026-12-01 · 「对话上锁」独立成栏 + 效果图换新
+
+- 对话上锁设置卡片原埋在快速上手页顶部不显眼 → 改为侧栏功能按钮里独立一栏「对话上锁」（七栏），可直达；按钮加 nowrap 不拐行。
+- 功能描述（README 中英 + package.json description）补上「对话上锁」；功能总览表新增 ㉓ 对话上锁行。
+- 快速上手引导新增「对话上锁（隐私保护）」一节。
+- 效果图全部换新：前 3 张市场封面 = 侧栏会话菜单（上锁三态）/ 视图选项 / 工作区一键批量上锁；另加已上锁遮罩、对话上锁设置栏；替换旧的视图选项图。
+## 1.4.4 — 2026-12-01 · 新增「对话上锁」效果图（设置弹窗 + 遮罩）
+
+- README 中英双语在效果图区首屏新增「对话上锁」章节：设置口令弹窗 + 已上锁遮罩效果两张截图。
+- screenshots.json（市场卡片）前 3 张改为最能说明核心功能的上锁两张（已上锁遮罩、设置上锁口令）+ 收藏清单；其余功能图保留。
+## 1.4.3 — 2026-12-01 · README 用 GIF 演示「撤销此轮」效果
+
+- 中英文 README 的「撤销此轮」小节，把原来的静态确认框截图换成录屏 GIF（assets/17-undo-turn.gif），一眼看清撤销整轮的完整效果。
+- screenshots.json（市场卡片缩略图）仍用静态 PNG，避免卡片加载大动图。
+## 1.4.2 — 2026-12-01 · 修复浅色主题下界面看不清（8 个失效设计令牌）
+
+- 根因：界面里用到 8 个 `--dsw-alias-*` 设计令牌（bg-elevated / bg-hover / bg-muted / bg-subtle / bg-warning / border-subtle / state-info-primary / text-secondary）在官方主题包里并不存在，`var()` 全部回退到硬编码的深色值。深色主题下恰好接近真实色看着正常，**浅色主题下这些回退值变成深底 / 深字 / 深边框 → 看不清**。
+- 修改：把这 8 个令牌全部换成官方真实存在的等价令牌（bg-elevated→bg-layer-2、bg-hover→interactive-bg-hover、bg-muted→interactive-bg-hover、bg-subtle→bg-layer-1、bg-warning→bg-mask-2、border-subtle→border-l2、state-info-primary→state-business-primary、text-secondary→label-secondary），浅色 / 深色均自适应。
+- 复核：插件现在用到的全部 `--dsw-alias-*` 令牌与官方主题包比对，**0 缺失**。
+## 1.4.1 — 2026-12-01 · 兼容性：profile 名不再硬编码
+
+- 宿主侧 data-root 解析原本在扫描到 profiles 目录时把 profile 名写死为 desktop（仅用于启动日志的 profile 标识，不参与任何实际路径读写）。改为从实际安装路径推导真实 profile 名，兼容 desktop / xiufu / web / 任何社区版自定义 profile；数据读写路径本就全程跟随安装所在 home，不受影响。
+
+## 1.4.0 — 2026-12-01 · 上锁对话必须彻底解锁后才能归档
+
+- 需求：有锁的对话禁止被归档，必须先「彻底解除对话锁」才能归档。
+- 客户端：包装官方 `workspaces.archiveSession` / `uiWorkspace.archiveSession` 两个归档入口，目标会话存在锁记录（含租约中）时拒绝并提示「该对话已上锁，请先在右键菜单彻底解除对话锁后再归档」——覆盖右键归档、快捷键 Ctrl+Shift+A、侧栏 hover 归档按钮等所有官方归档路径。
+- 后端：`/idle-archive` 批量闲置归档跳过上锁会话（`selectIdleSessions` 新增 `lockedKeys` 过滤），返回 `skippedLocked` 计数；`runIdleJob` 真归档前二次 `isLocked` 兜底，杜绝时序窗口漏网。
+
+## 1.3.9
+- 精简上锁弹窗副标题：删去「口令只存加盐哈希，不影响归档/不保存明文」等对用户无意义的技术说明。
+
+## 1.3.8
+- 工作区「…」菜单改为与单对话一致的四态批量版：一键上锁本区 / 一键解锁本区 / 一键重新上锁本区 / 一键彻底解除本区。
+- 所有工作区批量动作**只作用于未归档对话**：上锁跳过已归档、已上锁；解锁/重新上锁/彻底解除均排除已归档。
+- 移除 1.3.7 的「一键彻底解锁本区（含归档）」「清理归档误锁」两项，避免误碰归档对话。
+
+## 1.3.7 — 2026-12-01 · 新增「一键彻底解锁本区」+「清理归档误锁」
+
+- 需求：需要一个「一键彻底解除」（删锁记录，不是临时解锁），并把之前误锁在归档对话上的锁一并解开。
+- 新增两个工作区「…」菜单项（order 250，图标复用锁形）：
+  · 一键彻底解锁本区 —— 取本工作区全部「有锁记录」的会话（含已归档、含租约中），用同一口令批量 POST /lock-remove，直接删除锁记录（不是临时解锁，不会到时重锁）。
+  · 清理归档误锁 —— 同上，但只挑「已归档且被上锁」的会话，专门清理 1.3.0~1.3.5 因把归档对话也纳入批量上锁而留下的误锁。
+- 新增 bulkAllLockedInWorkspace(workspaceId, onlyArchived) / openBulkPurge(workspaceId, label, onlyArchived)。解锁口令与批量上锁同一口令即可一次性清掉。
+- 生效方式：纯客户端改动（lib/client.js），Ctrl+Shift+R 硬刷新。
+## 1.3.6 — 2026-12-01 · 一键上锁只锁未归档对话（不再连归档的一起锁）+ 弹窗显示跳过数
+
+- 反馈：工作区只有 4 个未归档对话，一键上锁却锁了一堆、感觉卡。
+- 根因：bulkSessionsInWorkspace 取的是 target.sessionIds（该工作区全部会话 id，含已归档的），于是把归档的老对话也一起锁了——归档本就被收起来，锁它们既无意义又拖慢批量。
+- 修法：批量上锁跳过已归档（archivedHas(archivedCache, sid)）与已上锁的，只锁「未归档、未上锁」的活跃对话；弹窗 subtitle 显示「将上锁 N 个未归档、未上锁的对话；跳过 已归档 X 个、已上锁 Y 个。口令只存加盐哈希，不影响归档」。
+- 同时确认：上锁与归档是两套完全独立的数据（锁存 lock-store.js 的 locks 表，归档存 /archived 的 archivedSessionIds），归档代码不引用任何 lock API、锁代码不写归档标记 → 上锁不影响归档，归档也不动锁。
+- 生效方式：纯客户端改动（lib/client.js），Ctrl+Shift+R 硬刷新。
+## 1.3.5 — 2026-12-01 · 修「一键上锁后再点一键解锁显示没有上锁对话」
+
+- 现象：用「一键上锁本区」把整个工作区上锁后，立刻点「一键解锁本区」，弹「该工作区没有处于上锁状态的对话」。
+- 根因：会话 id 在 workspace.sessionIds 与 sessions.byId 里可能是两种形态（"session-XXXX" 带前缀 / 裸 "XXXX"）；宿主 /lock 把 posts 进来的形态原样作为 lockSet 键，而批量上锁的『跳过已锁』与批量解锁的『挑选已锁』都用 lockSet[idKey(sid)]（去前缀后）判断——键一旦带前缀就两边都查不到：上锁侧因此不跳过（看似正常），解锁侧因此挑不到任何一条（报没有上锁对话）。
+- 修法：新增 lockRecordFor(sid) 探测器，把 raw / idKey 去前缀 / session- 重加前缀三种形态都试一遍；批量上锁的跳过判断与批量解锁的挑选判断统一改用它（另加 isUnlockedNowAny 用同一 record 判租约），两侧口径强制一致。
+- 生效方式：纯客户端改动（lib/client.js），Ctrl+Shift+R 硬刷新。
+## 1.3.4 — 2026-12-01 · 修跨对话跳转到锁会话时内容闪一下（首帧漏遮）
+
+- 现象：从别的对话点进一个已上锁的对话，新对话正文会裸露一瞬（约 100~150ms）才被遮罩盖上。
+- 根因：遮罩只在全局 MutationObserver 防抖（120/150ms）回调里才挂；跨对话跳转时新会话 DOM 先挂载、正文先渲染，等 observer 防抖结束才 sync，这段窗口内容可见 = 闪一下。
+- 修法：新增 requestAnimationFrame 逐帧守护（1.3.4）。每帧只做一次廉价判断——当前 active session 是否已上锁、该列是否缺少正确遮罩——只有“锁会话但没遮罩”时才在同一帧补挂 syncLockShield(false)；已有正确遮罩时完全不动（不重建、不抢焦点）。这样切到锁会话的首帧内就盖上遮罩，关掉裸露窗口。同时 observer 防抖 150→60ms 进一步缩短普通重渲染的揭示窗口。
+- 生效方式：纯客户端改动（lib/client.js），Ctrl+Shift+R 硬刷新。
+## 1.3.3 — 2026-12-01 · 修遮罩爆闪 / 补一键解锁本区 / 修上锁后口令框输不进
+
+- 爆闪：全局 MutationObserver 监听 document.body 全量 childList+subtree，syncLockShield 自己 append/remove 遮罩、syncComposerShield 自己 append 输入框遮罩都会反向触发 observer → 120ms 后再次 sync → 若走到重建分支就 remove+append → 再次触发，形成反复重排的「爆闪」。修法：observer 回调逐个 MutationRecord 过滤，凡 target / addedNodes / removedNodes 落在我们自己的遮罩（.dsh-aff-lock-shield / .dsh-aff-lock-composer-shield）子树内的变化一律忽略；防抖延时 120→150ms。
+- 上锁后口令输不进：同一个重排环每次重建遮罩卡片都会把刚建好的密码 input 拆掉重建，还会抢焦点（activeElement 被反复改写），所以连字都打不进去；热重载把 observer/状态重置后又「好了」。修法：syncLockShield 若已挂着同 session 的遮罩就完全不动它（既不重建也不抢焦点）；只有首次创建时才 focus 一次，且若用户当前正聚焦别的可编辑元素则不抢；syncComposerShield 仅在 seat 内没有自己的遮罩时才创建，不再无条件 remove+append。
+- 一键解锁本区：菜单原本只有「一键上锁本区」。新增「一键解锁本区」（同一工作区「…」菜单第二项，order 250，图标复用锁形）：取该区所有「已上锁且不在租约中」的会话，用同一口令批量 /unlock，解锁后可见（到时自动重新上锁）。新增 bulkLockedSessionsInWorkspace / openBulkUnlock。
+- 生效方式：纯客户端改动（lib/client.js），Ctrl+Shift+R 硬刷新。
+## 1.3.2 — 2026-12-01 · 给「一键上锁本区」菜单项加图标
+
+- 1.3.1 菜单项无图标（其它项都有，光秃秃）。注册 contextMenu.icon key `aff.bulk-lock` → 复用 LockGlyph 锁形图标，菜单项 icon 指向它。
+- 生效方式：纯客户端改动，Ctrl+Shift+R 硬刷新。
+## 1.3.1 — 2026-12-01 · 「一键上锁本区」改放进工作区「…」菜单（修按钮重叠）
+
+- 反馈：1.3.0 的「本区锁」小按钮把工作区标题行右侧的「…」更多按钮压住了。
+- 修法：不再用 DOM 注入按钮，改用官方 `ctx.contextMenus.register({target:'workspace'})` 在**工作区「…」菜单里**加一项「一键上锁本区」（order 250，位于重命名与删除之间）。点击即用同一口令锁住该区全部未上锁对话。
+- inject 增加 `contextMenus` 服务。DOM 注入逻辑置为 no-op（保留 openBulkLock/bulkSessionsInWorkspace）。
+- 生效方式：纯客户端改动 + inject 变更，Ctrl+Shift+R 硬刷新。
+## 1.3.0 — 2026-12-01 · 新增「一键批量上锁本工作区」
+
+- 每个工作区分组标题行右侧新增「本区锁」按钮（hover 显现），点它用**同一个口令**把该工作区下所有**未上锁**的对话一次锁上；已上锁的自动跳过。
+- 复用现有 /lock 单会话接口逐个上锁，无需后端新接口；口令只存加盐哈希。
+- 实现：DOM 增强把按钮注入 div[role=treeitem][data-row-key^="workspace:"]，workspaceId 即 row-key 的 key（官方 buildGroup 已确认 group.key===workspaceId）；按钮点击按 workspaces.list 快照取该区未上锁 sessionIds，走 openLockPrompt(kind:'set') 输一次口令批量上锁。
+- 生效方式：纯客户端改动（lib/client.js），Ctrl+Shift+R 硬刷新。
+## 1.2.4 — 2026-12-01 · 重新设计：解锁中 / 彻底解除 拆成两个动作，消除「已解锁却还要输入口令」的矛盾
+
+- 反馈：已解锁（租约有效）的对话，右键菜单显示「解除对话锁（已解锁）」却点进去又要求输入口令，语义打架——用户以为"已解锁了为啥还要解"。
+- 症结：原菜单只有「上锁 / 解除」两态，把「收回临时解锁（relock）」和「永久删除锁（remove，需口令）」混成一个动作。
+- 新设计（按三态渲染不同菜单）：
+  · 无锁 → 单行「上锁对话」（设口令）
+  · 锁着未解锁 → 单行「解除对话锁」（需口令，彻底删除）
+  · 已解锁中 → **两行**：「重新上锁」（免口令，走 /relock 收回，立刻回到上锁状态）＋「彻底解除对话锁」（需口令，永久删锁）
+- 生效方式：纯客户端改动（lib/client.js），Ctrl+Shift+R 硬刷新。
+## 1.2.3 — 2026-12-01 · 修复：解锁后会话右键菜单仍显示「解除对话锁」不反映已解锁
+
+- 原因：LockMenuItem 里 `useLockState()` 只用来订阅变化，label 却拿 `isLocked()`（只判断"有没有锁记录"）→ 解锁租约在有效期内时，锁记录还在，菜单永远显示「解除对话锁」，看不出"其实已经解锁了"。
+- 修复：改用 useLockState 的三态（null / locked / leased）。leased（解锁租约有效）时菜单显示「**解除对话锁（已解锁）**」，locked（锁着未解锁）显示「解除对话锁」，无锁显示「上锁对话」。菜单项每当锁状态变化（解锁/租约到期/上锁/解除）都会即时重渲染。
+- 生效方式：纯客户端改动（lib/client.js），Ctrl+Shift+R 硬刷新。
+## 1.2.2 — 2026-12-01 · 🔴 修复：遮罩层压住右键菜单
+
+- 🔴 遮罩（.dsh-aff-lock-shield / .dsh-aff-lock-composer-shield）原 z-index=2147482000，把会话右键菜单（置顶/重命名/解除对话锁…）整块盖住，点了被遮。已降到 **z-index:10**——仅高于对话列内自身内容（chat 正文、composer z:9、markdown 提示条等），但在对话列自己的层叠上下文内比较；右键菜单是 body 末尾的 portal（z-index:auto），DOM 更靠后，天然浮在遮罩之上，可正常打开。
+- 依据：官方 ui-conversation 源码 `.composerSeat{z-index:9}`、`.turnRail{z-index:7}`、`.markdownBanner{z-index:6}`，故遮罩取 10 恰能全部盖住；官方 MenuSurface portal 到 body 且无 z-index，靠文档顺序置顶。
+- 生效方式：纯客户端改动（lib/client.js），Ctrl+Shift+R 硬刷新。
+## 1.2.1 — 2026-12-01 · 🔴 安全修复：对外提示不再泄露解锁词「解锁」
+
+- 🔴 严重安全问题：上锁/解锁弹窗、遮罩卡片、设置页说明里都直接写了「输入解锁词『解锁』即可」，等于把后门明文告诉任何一个打开界面的人，锁形同虚设。已全部改为中性文案（「输入口令」「该对话已上锁」「向设置该锁的人确认口令」），对外任何可见位置都不再出现解锁词。
+- 解锁词逻辑本身不变：仍存 scrypt 哈希，只在服务端校验；解锁成功后给操作者本人的 toast 仍显示「已用解锁词解锁」（此时已解锁，不构成泄露）。
+- 生效方式：纯客户端改动（lib/client.js），Ctrl+Shift+R 硬刷新。
+## 1.2.0 — 2026-12-01 · 解锁后侧栏回位 + 上锁弹窗只盖对话区 + 撤回诊断
+
+- 🔴 解锁后侧边栏仍显示上锁：之前侧栏锁图标只在「锁数据变化」时才重渲染，租约（解锁窗口）到点/手动解锁都不触发。新增 5 秒全局锁时钟 `onLockTick`，所有锁相关组件（侧栏锁图标、遮罩）都订阅它；且解锁成功时立刻广播一次 `makeLockTick()`，侧栏立刻从「上锁」变回「临时解锁中」。
+- 🔴 解锁后 composer 遮罩不撤：解锁成功时立刻 `syncComposerShield(false)`，不等 15s tick。
+- 🔴 上锁弹窗（设置口令）整页变灰挡住整个界面：改为只盖「右侧对话列」，左边界量取 `[data-conversation-session]` 实测左缘写入 CSS 变量，背景轻透明，与解锁遮罩观感一致，侧边栏和对话区都可见。
+- 🔧 撤回报 `invalid turn`：新增宿主侧诊断（返回体带 `got` / `typeof`）+ 客户端 `resolveHumanTurn` 增加按 `data-chat-flow-key` 精确匹配的兜底，并把实际发送的 turn 记进错误对象，便于下次复现时定位。
+- 生效方式：lib/client.js + lib/index.js 均有改动 → 彻底退出客户端再启动（宿主 index.js 有改动）。
+## 1.1.9 — 2026-12-01 · 遮罩补盖输入框 + 眼睛/提交按钮修复
+
+- 🔴 输入框仍可打字：composer（输入框）在对话正文列之外的独立列，之前只遮了正文。新增一层 composer 遮罩（定位 `[data-composer-seat]` 或 `[data-composer-dock]`，绝对铺满），并在锁定时装捕获期 keydown/paste/drop 拦截器兜底，被锁会话彻底无法输入。
+- 🔴 眼睛按钮「显/隐口令」不生效：遮罩卡片原先在捕获期 `stopPropagation()` 吞掉了卡片内按钮的点击。改为只在点击落在卡片**外部**时拦截，卡片内控件正常响应；眼睛/提交改用 `pointerdown` 绑定并各自 `stopPropagation`。
+- 🔴 输完口令无法确定/回车没反应：`shell.overlay` 上锁对话框（LockPrompt）的根遮罩 z-index 抬到 2147483000，且卡片容器拦截 onClick/onPointerDown 冒泡，确保点「确定」和回车都能落到按钮本身，不再被下层遮罩吃掉。
+- 生效方式：纯客户端改动（lib/client.js），Ctrl+Shift+R 硬刷新生效。
+## 1.1.8 — 2026-12-01 · 遮罩盖满整个对话主区 + 修复撤回「invalid turn: 0」
+
+- 🔴 遮罩范围重做：改为盖满右侧「整块对话主区」（从对话标签栏下方到底部输入框的整块长方区），用官方稳定锚点 `[data-conversation-session]`（备选 `[data-conversation-content]` / `[data-chat-flow]`）定位，绝对定位铺满；左侧边栏、会话列表、其它对话完全不动。
+- 🔴 修复撤回报「操作失败: invalid turn: 0」：新版官方把 `data-chat-turn` 挂在消息外层 flowItem，动作行 `div[data-clock=start]` 拿到的是自身（无该属性 → Number(null)=0），宿主只认 turn>=1 直接拒。新增 `resolveHumanTurn()` 三级兜底：最近带 turn 的祖先 → 动作行自身 → 按动作行 DOM 顺序推断 turn，保证发出去的 turn 一定 >= 1。
+- 生效方式：纯客户端改动（lib/client.js），Ctrl+Shift+R 硬刷新生效。
+## 1.1.7 — 2026-12-01 · 密码输入框加「眼睛」图标，可显示/隐藏明文
+
+- 上锁口令输入框（遮罩卡片 + 上锁弹窗）右侧新增「眼睛」图标：点一下把 ··· 显示成明文，便于确认自己到底输的是什么（口令框打错字肉眼看不出来）；再点一下变回圆点。
+- 弹窗里「设置口令」与「再输一次口令」两个框共用同一个显示开关；图标走 `--dsw-alias-*` 令牌，深/浅主题都适配。
+- 生效方式：纯客户端改动（lib/client.js），Ctrl+Shift+R 硬刷新生效。
+## 1.1.6 — 2026-12-01 · 补 lock-store 数据根遗漏（上锁不遮挡的真根因）
+
+- 🔴 真根因：`lib/lock-store.js` 里还有一处 `join(homedir(), '.dsh', ...)` 没跟 1.1.4 一起改成 profile 反推，导致**锁记录被写进 `.dsh` 错根，而宿主（读 `.dsh-official`）那份 locks.json 不存在** → `/lock-list` 返回空 → 客户端以为没锁 → 上锁提示成功但对话内容不遮挡、还能继续输入。1.1.4 只改了 `lib/index.js` 的 7 处，漏了这个独立文件。
+- 修：`lock-store.js` 同样改用 profile-walk 反推 `dshHome()`（与 index.js 的 dshContext 同口径），锁文件与收藏同根同源；回退顺序 profile-walk → `DSH_HOME` → `~/.dsh`。
+- 配套：已把误落 `.dsh` 的那条锁记录迁移回 `.dsh-official`（保留原 hash/salt，无需重设口令）。
+- 生效方式：宿主端改动（lib/lock-store.js），需**彻底退出 DSH 客户端再启动**。
+## 1.1.5 — 2026-12-01 · 遮罩只覆盖对话内容区 + 必须手动输入解锁词
+
+- 🔴 修遮罩范围：原来遮罩挂到对话列的父元素并 `position:absolute;inset:0`，把侧边栏、会话列表、标题栏、底部输入框/停靠区一起盖住，且会误伤其它对话。现改为**挂在对话列内部**（`position:relative`，撑满内容列），只覆盖这块对话内容——侧边栏、其它会话、标题栏、底部输入框停靠区照常可见可用，不影响任何其它对话。
+- 遮罩底部新增常驻锁条：「该对话已上锁 · 输入的对话内容已被隐藏，输入框已锁住」，明确提示该对话的输入框已被锁住、内容不再显示。
+- 🔴 去掉「用解锁词跳过」一键按钮（你指出：点一下就解锁，等于没上锁）。现在忘记口令必须在输入框**手动输入**解锁词「解锁」才会解锁；口令与解锁词仍走宿主校验，不通过不放行。
+- 生效方式：纯客户端改动（lib/client.js），Ctrl+Shift+R 硬刷新生效。
+## 1.1.4 — 2026-12-01 · 数据根定位改为「以当前 profile 反推」（多客户端兼容）
+
+- 🔴 修「换个客户端/换数据根后收藏、撤回记录、会话定位读错地方」的根因：旧实现用 `join(homedir(), '.dsh', ...)` 硬编码回退，在官方桌面版（数据根是 `.dsh-official`，由 profile 目录而非 DSH_HOME 决定）里会读到错误的目录，导致会话与收藏「找不到」、撤回/编辑等依赖会话定位的功能失效。
+- 新实现 `dshContext`：从本文件 `import.meta.url` 向上找最近的 `profiles` 目录，其父即**当前运行客户端真实使用的 home**；所有数据根（favorites / sessions / projcache / workspace.json / schedule.json / file-history）统一走它。回退顺序：profile-walk（首选）→ `DSH_HOME` 环境变量 → `~/.dsh`（仅异常打包布局）。
+- 通用性：官方 desktop、NEXT、任意社区 fork、同机多客户端共存、单机多 profile —— 每一种情形插件都在「它自己被装在哪、跟着哪个 profile 跑」的那个 home 里读写，各读各的、互不串。经 4 类布局模拟验证（官方 / NEXT / 社区版A / 社区版多profile）全部解析到各自 home。
+- 新增启动自证日志：`<name>: data-root resolved via <source> → <home> (profile <profileDir>)`，任何客户端首次启动即可在日志里确认它用的是哪条来源、哪个 home，杜绝再出现「悄悄读错目录」。
+- 生效方式：宿主端改动（lib/index.js），需**彻底退出 DSH 客户端再启动**。
+## 1.1.1 — 2026-12-01 · 锁界面修复（按钮 / 主题 / 中文解锁词）
+
+- 修「确定」按钮看不见：主按钮原来用 --dsw-alias-brand-primary + #fff，浅色主题下该令牌解析成很浅的底色 → 白底白字。改用宿主主按钮的配对令牌 --dsw-alias-button-primary-fill + --dsw-alias-label-primary-foreground（与插件自己第 8765–8766 行的主按钮同一套），深浅主题都可读；补 hover/disabled 态。
+- 修中文「解锁」输不进去：中文输入法组词期间会以 key === "Process" / keyCode 229 发 keydown，此刻读值只拿到半个字符，导致解锁词永远对不上。新增 lockImeBind()：监听 compositionstart / compositionend，组词中不提交；遮罩解锁框与设置弹窗的输入框都接上，onCompositionEnd 后再回读完整值。Enter 只在非组词状态提交。
+- 影响面：纯客户端（lib/client.js），生效方式是 Ctrl+Shift+R 硬刷新。
+## 1.1.0 — 2026-12-01 · 对话上锁（隐私屏）
+
+- 需求口径（用户原话）：「防止领导或者外人看我的对话内容正在干什么，保护个人隐私空间，仅针对于对话上锁」；备用机制「当记不住密码的时候输入一段话就可以解锁，比如解锁二字」。
+- 新增「给对话上锁」：会话行「⋯」菜单 →「给对话上锁…」，设置口令（≥4 位，可留一句提示语）。上锁后：
+  - 会话行标题前出现小锁；
+  - 打开该对话只看到不透明锁面板（🔒 该对话已上锁），输入口令才能看到内容；
+  - 会话菜单项变为「解除对话锁」（解除需口令或解锁词）。
+- 备用解锁词：忘记口令时在锁面板输入「解锁」二字即可进入（`RECOVERY_WORD`）。**口令与解锁词都只存 scrypt 加盐哈希**（N=16384,r=8,p=1,keylen=32，随机 16 字节盐），磁盘上不存在任何明文；HTTP 响应只回「哪些会话上锁了 + 租约到期时间」，绝不回哈希或盐。
+- 租约：解锁后默认 30 分钟内不再要求输入（到点自动重新上锁）；设置页「对话上锁」卡片可改时长，填 0 = 每次打开都要重新输；卡片里还能看已上锁清单、一键「立即重新上锁」或「解除」。
+- 实现要点（为什么不 fork 官方聊天）：遮罩是挂在官方聊天列（`[data-chat-flow]`）父节点上的**不透明覆盖层**，由 MutationObserver + 15s 轮询维护；官方 ChatView 一行没改。代价写在代码注释里 —— 这是**隐私屏不是密码学保护**：转录文本仍留在 DOM 里，磁盘上的 `session.v4.jsonl.zstd` 也没动，本机有终端的人照样能读文件（与操作系统锁屏同级威胁模型，正是用户要防的「外人在旁边看屏幕」）。
+- 宿主新增 6 条只读/写限额路由（全部 loopback-only，与插件其余路由同一道闸）：`GET /lock-list`、`POST /lock`、`POST /unlock`、`POST /lock-remove`、`POST /relock`、`POST /lock-lease-minutes`；`/status` 附带 `locks` 与 `lockLeaseMinutes`。
+- 新文件 `lib/lock-store.js`（`files` 的 `lib/*.js` 已覆盖）。
+- 生效方式：宿主端路由与新文件需**彻底退出 DSH 客户端再启动**；客户端界面部分 `Ctrl+Shift+R` 硬刷新即可。
+
 ## 1.0.3 — 2026-11-26
 
 - perf: 定时归档 tick（60s，SCHED_HIDE_TICK_MS）与编辑器挂载看门狗（300ms，仅编辑器打开期存活）回调开头加 document.hidden 门控；窗口隐藏时不触发 DOM 检查。理由 = 后台时 DOM 检查无意义，纯占渲染主线程。
@@ -2337,4 +2515,5 @@ First public release (GitHub + npm).
 
 - The conversation-length (turn-count) sort and its `/turn-counts` host route —
   removed on request, and the host route was dead code once the UI was gone.
+
 
