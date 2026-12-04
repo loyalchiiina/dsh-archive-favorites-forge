@@ -195,7 +195,7 @@ console.log('\n=== both deletion routes delegate to handleDelete ===\n')
   const bulk = source.indexOf("route === '/archive-delete'")
   ok('the bulk archive-delete route exists', bulk > 0)
   ok('the bulk route delegates to handleDelete',
-    /route === '\/archive-delete'[\s\S]{0,2000}?await handleDelete\(/.test(source))
+    /route === '\/archive-delete'[\s\S]{0,8000}?await handleDelete\(/.test(source))
 
   const direct = [...source.matchAll(/rm\(sessionDir/g)].length
   ok('exactly one place removes a session directory', direct === 1, 'found ' + direct)

@@ -1,3 +1,10 @@
+## 1.6.1 — 2026-12-05 · 撤回持久化（重载不再复活）+ 已撤回幂等 + 删对话连带子代
+- 撤回后重载复活（用户报的 bug）：被标注「已撤回」的行原来只记在客户端内存里，页面一重载就归零，界面把原消息又画回来（宿主日志里其实已撤回、模型也看不见）。现改为宿主持久化账本 `~/.dsh/data/dsh-archive-favorites-forge/rewind-shadowed.json` + `GET/POST /rewind-shadowed` 路由；客户端首次渲染按会话向宿主要一次并重标，重载后继续隐藏。账本只存 flow-key（`4:user<uuid>` 这类由消息 id 派生的稳定键），不存任何正文。
+- 撤回两次会报错（用户报的 bug）：尾部已只剩撤回 marker 时宿主回 `changed=false, reason="already-rewound"`，旧客户端一律抛「这一轮之后没有可撤销的内容」。现改为视为成功并提示「这一轮已经撤回过了（原内容保留，模型不可见）」；真正空无一物时仍按失败处理。
+- 删除对话连带子代：DSH 里每条会话是**平铺的独立目录**（`sessions/<项目>/<id>/session.v4.jsonl.zstd`），子代只在 header 的 `parentSession` 里记亲缘；以前删父会把 fork / 子代理会话留成看不见的孤儿（侧栏本就排除 `origin:"subagent"`），永久占盘。现在 `handleDelete` 先按 `parentSession` 广度遍历出全部后代（任意层深），再逐条走同一套安全守卫（收藏跳过 / 限于 sessions 根 / 符号链接拒绝 / 投影缓存清理 / 广播 `api-session/removed`；子代调用带 `cascade:false` 防自指递归）。响应新增 `cascadeDeleted`，客户端 toast 写明「连同 N 个派生会话」。
+- 测试：新增 `test/probe-cascade-delete.mjs`（临时会话树 parent→child1→grandchild + child2 + 无关会话，实跑 handleDelete 校验文件系统结果，8/8 通过）；`test/probe-rewind.mjs` 更新陈旧断言并新增水合 / 幂等 / 账本路由 / 级联断言（114 通过 0 失败）。
+- 适配：**插件 1.6.1，适配 DSH 内核 0.2.3-alpha.2**（本机内核实测 FileVersion `0.2.3-alpha.2`；`package.json` 的 `engines.dsh` 同步为 `>=0.2.3-alpha.2`）。
+- 生效：宿主改动（lib/index.js）须**彻底退出 DSH 再启动**；客户端 bundle（lib/client.js）**Ctrl+Shift+R** 硬刷新。
 ## 1.6.0 — 2026-12-01 · 换新截图 + 描述强调（上锁护隐私 / 撤回 / 收藏）+ 适配内核 0.2.3-alpha.2
 - 截图：README 中英双语的效果图整体更新为最新界面（9 张新图：快速上手 / 批量归档 / 快照清理 / 收藏清单 / 其他设置 / 视图选项菜单 / 工作区「…」批量上锁菜单 / 会话行「…」上锁+收藏菜单 / 每条消息下撤回按钮），保留撤销效果 gif；其余旧图删除。
 - 描述：README 中英双语顶部功能描述与插件市场描述重写，**重点突出三件事：① 对话上锁护隐私（领导/外人只看得到锁）② 撤回整轮（连同文件快照回滚）与编辑重发 ③ 收藏 + 复制 ID+路径**，其余功能（批量归档 / 删除 / 快照清理）作补充。

@@ -507,6 +507,20 @@ function mirrorLifecycle(events) {
     typeof host.__internals.rewindSession === 'function' && typeof host.__internals.lastTurnNumber === 'function', 'internals')
   ok('the host never reads an undeclared ctx property for this feature',
     !/\bctx\.(sessions|agents)\b/.test(hostSource), 'direct ctx.<service> read')
+  // 1.6.1 — the shadow ledger is a durable host file, not client memory.
+  ok('the host registers GET/POST /rewind-shadowed',
+    /['"`]\/rewind-shadowed['"`]/.test(hostSource), 'ledger route')
+  ok('the shadow ledger is a file next to the favourites state',
+    /rewind-shadowed\.json/.test(hostSource), 'ledger path')
+  ok('the shadow ledger is written atomically',
+    /\.rewind-shadowed\.\$\{process\.pid\}\.tmp/.test(hostSource) && /renameSync/.test(hostSource), 'atomic write')
+  // 1.6.1 — deleting a conversation takes its descendants with it.
+  ok('the host collects descendants through parentSession',
+    /collectDescendants/.test(hostSource) && /parentSession/.test(hostSource), 'cascade scan')
+  ok('cascade children are deleted through the guarded path, never recursively',
+    /cascade: false/.test(hostSource) && /cascadeChildren/.test(hostSource), 'cascade walk')
+  ok('the delete response reports the cascade',
+    /cascadeDeleted/.test(hostSource), 'cascade report')
 }
 
 // ---------------------------------------------------------------------------
@@ -576,12 +590,10 @@ function mirrorLifecycle(events) {
     !/已撤销第 \$\{info\.turn\} 轮及其后的对话/.test(clientCode), 'stale wording')
 
   // --- the grey-out --------------------------------------------------------
-  ok('the stylesheet defines the shadowed row style',
-    /\.dsh-aff-sd-shadowed \{[^}]*opacity/.test(clientCode), 'css opacity')
-  ok('the stylesheet strikes through shadowed human messages',
-    /\.dsh-aff-sd-shadowed-msg \{[^}]*text-decoration: line-through/.test(clientCode), 'css strike')
-  ok('the shadow style wins over the host row styling',
-    /\.dsh-aff-sd-shadowed \{[^}]*opacity: \.[0-9]+ !important/.test(clientCode), 'css specificity')
+  ok('the stylesheet hides shadowed rows',
+    /\.dsh-aff-sd-shadowed,\s*\.dsh-aff-sd-shadowed-msg \{[^}]*display: none !important/.test(clientCode), 'css display')
+  ok('the shadow style cannot be overridden by the host row styling',
+    /display: none !important/.test(clientCode), 'css specificity')
 
   // Rows are identified by the host's own stable flow key, never by turn
   // number: after a rewind the user often resends immediately, and the new
@@ -593,18 +605,39 @@ function mirrorLifecycle(events) {
     /Number\(el\.getAttribute\('data-chat-turn'\)\)/.test(clientCode) && /turn < fromTurn/.test(clientCode), 'turn filter')
   ok('the shadow state is remembered per session',
     /shadowedKeys = new Map\(\)/.test(clientCode), 'per-session map')
-  ok('marking is skipped entirely when nothing was ever shadowed',
-    /shadowedKeys\.size === 0 && document\.querySelector\('\.dsh-aff-sd-shadowed'\) === null/.test(clientCode), 'fast path')
-  ok('a failed rewind does not paint anything grey',
+
+  // 1.6.1 — the ledger became durable. In memory only, a reload brought every
+  // hidden row back, and a second click hit changed=false and errored.
+  ok('the ledger is hydrated from the host, per session',
+    /requestShadowHydration\(sessionKey\)/.test(clientCode) &&
+      /rewind-shadowed\?sessionId=/.test(clientCode) &&
+      /'session-' \+ sessionKey/.test(clientCode), 'hydration call')
+  ok('a session with no ledger yet is "not loaded", not "nothing shadowed"',
+    /if \(set === undefined\) \{\s*requestShadowHydration/.test(clientCode), 'undefined guard')
+  ok('committing writes the ledger through to the host',
+    /postJson\(ROUTE \+ '\/rewind-shadowed'/.test(clientCode) &&
+      /Array\.from\(set\)\.slice\(-500\)/.test(clientCode), 'write-through')
+  ok('an already-rewound turn is success, not an error',
     (() => {
-      const commitAt = undoSeg.indexOf('commitShadowedKeys(sessionId, shadowCandidate)')
-      const guardAt = undoSeg.indexOf('if (!rewound.changed) throw')
-      return commitAt > 0 && guardAt > 0 && commitAt > guardAt
-    })(), 'commit order')
+      const at = undoSeg.indexOf("rewound.reason === 'already-rewound'")
+      if (at < 0) return false
+      const seg = undoSeg.slice(at)
+      const commitAt = seg.indexOf('commitShadowedKeys(sessionId, shadowCandidate)')
+      const returnAt = seg.indexOf('return')
+      return commitAt > 0 && returnAt > commitAt
+    })(), 'idempotent path')
+  ok('a truly empty rewind still throws',
+    (() => {
+      const throwAt = undoSeg.indexOf("throw new Error('这一轮之后没有可撤销的内容')")
+      const guardAt = undoSeg.indexOf("rewound.reason === 'already-rewound'")
+      return throwAt > 0 && guardAt > 0 && throwAt > guardAt
+    })(), 'guard before throw')
+  ok('the marks are keyed by the normalised session id',
+    /const sessionKey = idKey\(activeId\)/.test(clientCode), 'key normalisation')
   ok('the keys are captured before the request, while the DOM is still whole',
     (() => {
-      const capAt = undoSeg.indexOf('captureShadowedKeys(sessionId, info.turn)')
-      const callAt = undoSeg.indexOf('await rewindSession(sessionId, info.beforeSeq)')
+      const capAt = undoSeg.indexOf('captureShadowedKeys(sessionId, isFirstTurn ? 0 : info.turn)')
+      const callAt = undoSeg.indexOf('await rewindSession(sessionId, boundary)')
       return capAt > 0 && callAt > 0 && capAt < callAt
     })(), 'capture order')
   ok('editing and resending also greys out the rows it replaced',
