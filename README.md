@@ -1,8 +1,8 @@
 # dsh-archive-favorites-forge
 
-> **功能描述**：DSH 对话管理工具箱，重点三件事：**① 对话上锁护隐私** —— 给任意对话设密码上锁，领导或外人凑过来只看得到一把锁、看不到你在聊什么，输入密码（或备用解锁方式）才能看；支持单条上锁/临时解锁/重新上锁/彻底解除，也能一键给整个工作区批量上锁，并设「N 分钟内免重复输入」的租赁时间。**② 撤回与编辑重发** —— 每条消息下方都能撤销整轮（连同这一轮改过的文件一起回滚快照）、编辑后重发。**③ 收藏** —— 收藏常看会话、一键复制会话 ID 与记录文件路径，收藏清单可搜索、可排序、可按有快照/无快照筛选。此外：按闲置时长批量归档（只写注册表标记、不搬文件，默认顺带把快照送进回收站）；删除对话有二次确认与永久删除护栏；快照清理带实时进度。适配 DSH 内核 0.2.3-alpha.2。
+> **功能描述**：DSH 对话管理工具箱，重点三件事：**① 对话上锁护隐私** —— 给任意对话设密码上锁，领导或外人凑过来只看得到一把锁、看不到你在聊什么，输入密码（或备用解锁方式）才能看；支持单条上锁/临时解锁/重新上锁/彻底解除，也能一键给整个工作区批量上锁，并设「N 分钟内免重复输入」的租赁时间。**② 撤回与编辑重发** —— 每条消息下方都能撤销整轮（连同这一轮改过的文件一起回滚快照）、编辑后重发。**③ 收藏** —— 收藏常看会话、一键复制会话 ID 与记录文件路径，收藏清单可搜索、可排序、可按有快照/无快照筛选。此外：按闲置时长批量归档（只写注册表标记、不搬文件，默认顺带把快照送进回收站）；删除对话有二次确认与永久删除护栏；快照清理带实时进度。适配 DSH 内核 0.2.3-alpha.4。
 >
-> **English**: Conversation management for DSH, built around three things: **① lock conversations for privacy** — put a password on any conversation so a boss or a passer-by only sees a lock instead of what you are working on; enter the password (or the recovery phrase) to view it. Lock / unlock / fully-remove / relock a single conversation, bulk-lock a whole workspace in one click, and set a "no re-prompt for N minutes" lease. **② undo & edit-resend** — undo a whole turn (rolling back the files it rewrote via snapshots) and edit-then-resend from the buttons under every message. **③ favourites** — star the sessions worth keeping and copy a session id plus its transcript path in one click; search, sort and filter the favourites list by whether a snapshot exists. Plus: bulk-archive conversations idle for more than N hours (only marks them, moving no file, by default also sending their snapshot ledgers to the Windows Recycle Bin); delete a conversation behind a two-step confirm with a permanent-delete guard; watch live progress on snapshot cleanup. Adapts DSH kernel 0.2.3-alpha.2.
+> **English**: Conversation management for DSH, built around three things: **① lock conversations for privacy** — put a password on any conversation so a boss or a passer-by only sees a lock instead of what you are working on; enter the password (or the recovery phrase) to view it. Lock / unlock / fully-remove / relock a single conversation, bulk-lock a whole workspace in one click, and set a "no re-prompt for N minutes" lease. **② undo & edit-resend** — undo a whole turn (rolling back the files it rewrote via snapshots) and edit-then-resend from the buttons under every message. **③ favourites** — star the sessions worth keeping and copy a session id plus its transcript path in one click; search, sort and filter the favourites list by whether a snapshot exists. Plus: bulk-archive conversations idle for more than N hours (only marks them, moving no file, by default also sending their snapshot ledgers to the Windows Recycle Bin); delete a conversation behind a two-step confirm with a permanent-delete guard; watch live progress on snapshot cleanup. Adapts DSH kernel 0.2.3-alpha.4.
 
 
 **Favourites, copy id+path, per-session delete, idle batch archive, a favourites
@@ -14,7 +14,7 @@ feature. It edits **no official file**.
 
 [![npm](https://img.shields.io/badge/npm-dsh--archive--favorites--forge-cb3837?logo=npm)](https://www.npmjs.com/package/dsh-archive-favorites-forge)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-%E2%89%A5%200.2.3--alpha.2-4f46e5)](https://github.com/loyalchiiina/dsh-archive-favorites-forge)
+[![DSH](https://img.shields.io/badge/DSH-%E2%89%A5%200.2.3--alpha.4-4f46e5)](https://github.com/loyalchiiina/dsh-archive-favorites-forge)
 
 English | [简体中文](README.zh.md)
 

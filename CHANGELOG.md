@@ -1,3 +1,9 @@
+## 1.6.2 — 2026-12-11 · 修「新窗口继承预设」继承了错的预设（读 header 改成读投影）+ 适配内核 0.2.3-alpha.4
+- 「一键新窗口继续对话」勾选「新对话继承原对话的预设智慧体」却不生效（用户报的 bug）：宿主端 `/session-digest` 取当前预设时读的是 `live.header.agentPreset`，而这个字段**只在会话创建那一刻**写一次；用户之后在会话里切换过预设，header 不会跟着变（建会话时没带预设的更是空串）。真正实时的当前预设记在 DSH 的 **agentPreset 会话投影**里（每次切换由 `agent-preset/selected` 事件更新，`stateOf` 返回的就是 `preset.id` 字符串）。于是宿主回给客户端的 `agentPreset` 一直是建会话时的旧值或空值 → 对话框勾选框后面不显示预设名 → 确认时 `payload.agentPreset` 为空 → 新开对话落回默认预设。现改为**先问权威投影** `ctx.get('agentPresets').presetForSession(session)`，取到非空字符串才用；投影取不到（会话未驻留等冷场景）才退回 header 兜底。客户端逻辑未改（它本就优先用宿主返回的 `data.agentPreset`；撤回后换新会话那条读的是客户端 projection 快照，本来就是实时值）。
+- 适配：**插件 1.6.2，适配 DSH 内核 0.2.3-alpha.4**（本机内核实测 `DeepSeek Harness.exe` FileVersion `0.2.3-alpha.4`，与 `app.asar` 内 `@deepseek-ai/dsh-app-boot` 包版本一致；`package.json` 的 `engines.dsh` 同步为 `>=0.2.3-alpha.4`，两份 README 的 DSH 徽章同步，插件市场描述同步）。
+- 生效：宿主改动（lib/index.js）须**彻底退出 DSH 再启动**；本版无客户端 bundle 改动，无需硬刷新。
+- 验证：用户重启后实机点过「一键新窗口继续对话」，勾选继承后新对话沿用原预设，通过。
+
 ## 1.6.1 — 2026-12-05 · 撤回持久化（重载不再复活）+ 已撤回幂等 + 删对话连带子代
 - 撤回后重载复活（用户报的 bug）：被标注「已撤回」的行原来只记在客户端内存里，页面一重载就归零，界面把原消息又画回来（宿主日志里其实已撤回、模型也看不见）。现改为宿主持久化账本 `~/.dsh/data/dsh-archive-favorites-forge/rewind-shadowed.json` + `GET/POST /rewind-shadowed` 路由；客户端首次渲染按会话向宿主要一次并重标，重载后继续隐藏。账本只存 flow-key（`4:user<uuid>` 这类由消息 id 派生的稳定键），不存任何正文。
 - 撤回两次会报错（用户报的 bug）：尾部已只剩撤回 marker 时宿主回 `changed=false, reason="already-rewound"`，旧客户端一律抛「这一轮之后没有可撤销的内容」。现改为视为成功并提示「这一轮已经撤回过了（原内容保留，模型不可见）」；真正空无一物时仍按失败处理。
