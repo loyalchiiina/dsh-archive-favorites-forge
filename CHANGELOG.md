@@ -1,3 +1,17 @@
+## 1.6.4 — 2026-12-16 · 「隐藏自动化任务」位置固定到筛选会话区第一行 + 市场首图改为整段录屏 GIF
+- 用户报的 bug：视图选项里「隐藏自动化任务」有时候会漂到菜单最后一行（甚至脱离「筛选会话」区）。根因是两个锚点轮流赢——首次注入把克隆行 append 到菜单 viewport 末尾（不在筛选列表内），后续 pass 又按「最后一个筛选行之后」重排。
+- 修法（最终版）：菜单条目是 viewport 的**平铺兄弟节点**，没有 per-section `<ul>`。新增 `schedFilterLabel()`（按文本精确定位「筛选会话 / Filter sessions」标题行）与 `seatSchedHideRow()`（每次 pass 都把该行 `insertBefore` 到标题的 `nextElementSibling` 位置，即区块第一行）；位置已正确时零写入。React 重排 viewport 子节点后，下一次同步 pass 会自动复坐 —— 只有一个锚点、一个结果。顺带删掉一段早已被注释掉的旧 seating 死代码。
+- 市场宣传图：本轮不改，`screenshots.json` 维持原有 9 张截图顺序（GIF 是误发到本插件的素材，已从包内移除）。
+- 生效方式：客户端改动 Ctrl+Shift+R（本次替换了 node_modules，建议彻底退出 DSH 再启动一次最稳）；市场首图需推 GitHub 后由官方快照链生效。
+- 适配标注：README 与市场条目统一标注「适配 DSH 内核 0.3.0-rc.2」（实机验证）；engines.dsh 保留 >=0.2.3-alpha.4，peerDependencies 范围已覆盖 0.3.x。
+
+## 1.6.3 — 2026-12-16 · 修「隐藏自动化任务」勾着却不隐藏（首屏定时任务照常显示，须点两次才生效）
+- 用户报的 bug：视图选项里「隐藏自动化任务」明明是勾上的，可侧栏的定时任务会话照样显示；必须先点一次取消、再点一次勾上，它们才会被隐藏。
+- 根因（时序死锁）：`startSchedHide` 启动时先 `applySchedHide()`（此时 `schedHide.items` 还是空，一行都没打上 `data-dsh-aff-sched='1'`，`hiddenCount` 停在 0），再异步 `fetchSchedHide()`；等 `/scheduled-sessions` 数据回来、`.then` 里再 `applySchedHide()` 时，如果侧栏会话行还没渲染出来，这一遍仍扫不到行、`hiddenCount` 依旧是 0。此后宿主才把会话行插进 DOM，而 MutationObserver 只调度了 `markRows`（重标归档/收藏），**没有人再调 `applySchedHide`**；60 s tick 又因 `if (schedHide.hiddenCount === 0 && schedHide.dueTimer === null) return;` 的空闲短路直接 return —— 于是这些行永远打不上标，CSS 的 `html[data-dsh-aff-sched-hide='1']` 门虽开着却没有行可隐藏。唯一能补上标的是「点击开关」路径（`onSchedHideClickCapture` 里无条件 `applySchedHide()`），所以用户体感就是「点一次取消、再点一次才隐藏」。
+- 修法（两处双保险）：① 在 `startFilterEnhancer` 的 `filterObserver` 回调里，`touchesFilterArea` 命中（会话行新增/重建）时除 `refreshFilterMenus` / `markRows` 外，`if (schedHide.on) scheduleMark(applySchedHide)` 一并排队 —— 行一渲染出来就立即补标，不再等下一次开关操作。② 把 60 s tick 的空闲短路从「`hiddenCount === 0` 就跳过」改为「只有 `schedHide.loadedAt === 0`（payload 从未加载成功）才跳过并重试 fetch」，其余情况每 60 s 都补跑 `applySchedHide()` —— 即便 observer 漏了也能兜底，`hiddenCount === 0` 不再是「无活可做」的安全信号（它同样是「首屏还没打标」的假空闲）。
+- 生效方式：客户端 bundle（`lib/client.js`）改动，**Ctrl+Shift+R** 硬刷新即可（若同时走了 pnpm 重装、profile `package.json` 依赖变更，则先彻底退出 DSH 再启动一次）。
+- 验证：`node --check lib/client.js` 通过；逻辑时序按上面对账（fetch 先回 / 行后到 与 行先到 / fetch 后回 两条路径均能打标）。
+
 ## 1.6.2 — 2026-12-11 · 修「新窗口继承预设」继承了错的预设（读 header 改成读投影）+ 适配内核 0.2.3-alpha.4
 - 「一键新窗口继续对话」勾选「新对话继承原对话的预设智慧体」却不生效（用户报的 bug）：宿主端 `/session-digest` 取当前预设时读的是 `live.header.agentPreset`，而这个字段**只在会话创建那一刻**写一次；用户之后在会话里切换过预设，header 不会跟着变（建会话时没带预设的更是空串）。真正实时的当前预设记在 DSH 的 **agentPreset 会话投影**里（每次切换由 `agent-preset/selected` 事件更新，`stateOf` 返回的就是 `preset.id` 字符串）。于是宿主回给客户端的 `agentPreset` 一直是建会话时的旧值或空值 → 对话框勾选框后面不显示预设名 → 确认时 `payload.agentPreset` 为空 → 新开对话落回默认预设。现改为**先问权威投影** `ctx.get('agentPresets').presetForSession(session)`，取到非空字符串才用；投影取不到（会话未驻留等冷场景）才退回 header 兜底。客户端逻辑未改（它本就优先用宿主返回的 `data.agentPreset`；撤回后换新会话那条读的是客户端 projection 快照，本来就是实时值）。
 - 适配：**插件 1.6.2，适配 DSH 内核 0.2.3-alpha.4**（本机内核实测 `DeepSeek Harness.exe` FileVersion `0.2.3-alpha.4`，与 `app.asar` 内 `@deepseek-ai/dsh-app-boot` 包版本一致；`package.json` 的 `engines.dsh` 同步为 `>=0.2.3-alpha.4`，两份 README 的 DSH 徽章同步，插件市场描述同步）。
@@ -147,7 +161,7 @@
 ## 1.5.1 — 2026-12-01 · 弹窗/设置卡与遮罩卡片观感统一
 
 - 修复上锁/解锁弹窗外层遮罩整块发灰：原用 --dsw-alias-bg-overlay（不透明面板色，深色下整片铺灰），改为 --dsw-alias-bg-mask-2 半透明遮罩 + 轻微背景模糊，下层对话隐约可见、卡片浮其上，和遮罩卡片观感一致。
-- 「对话上锁」设置卡卡面改用与遮罩卡片一致的 g-layer-2 底 + adius-l 圆角 + order-l2 描边，三个入口（会话菜单/工作区菜单/遮罩卡片）与设置卡配色统一。
+- 「对话上锁」设置卡卡面改用与遮罩卡片一致的 bg-layer-2 底 + radius-l 圆角 + border-l2 描边，三个入口（会话菜单/工作区菜单/遮罩卡片）与设置卡配色统一。
 ## 1.5.0 — 2026-12-01 · 遮罩卡片按钮也区分「临时」与「彻底」
 
 - 遮罩卡片主按钮「查看内容」→ **「临时解锁查看」**，副标题明确"输入口令后临时查看（到点自动回锁，不删锁）；要永久删除锁请用会话「…」菜单的「彻底解除（删除锁）」"。
