@@ -1,11 +1,10 @@
 [
+  "assets/00-market-demo.gif",
   "assets/23-workspace-menu.png",
   "assets/21-session-menu-lock.png",
   "assets/18-turn-actions.png",
   "assets/24-lock-settings-panel.png",
   "assets/22-view-options.png",
   "assets/03-quick-start.png",
-  "assets/09-batch-archive.png",
-  "assets/10-snapshot-cleanup.png",
-  "assets/13-favourites-list.png"
+  "assets/09-batch-archive.png"
 ]

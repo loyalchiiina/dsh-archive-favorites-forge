@@ -1,7 +1,11 @@
+## 1.6.5 — 2026-12-16 · 市场首图改为整段录屏 GIF（动画）
+- 市场宣传图：`screenshots.json` 第一位改为 `assets/00-market-demo.gif`（用户提供的 1280×720 整段录屏，14.9 MB）。为守住市场「1~8 张」上限，列表保留 GIF + 7 张 PNG（尾部移掉 `10-snapshot-cleanup.png`、`13-favourites-list.png`，文件仍在 `assets/`，README 引用不受影响）。
+- 与 1.6.4 的关系：1.6.4 已发布但未含 GIF；本版只改宣传图清单，代码与 1.6.4 完全一致。
+
 ## 1.6.4 — 2026-12-16 · 「隐藏自动化任务」位置固定到筛选会话区第一行 + 市场首图改为整段录屏 GIF
 - 用户报的 bug：视图选项里「隐藏自动化任务」有时候会漂到菜单最后一行（甚至脱离「筛选会话」区）。根因是两个锚点轮流赢——首次注入把克隆行 append 到菜单 viewport 末尾（不在筛选列表内），后续 pass 又按「最后一个筛选行之后」重排。
 - 修法（最终版）：菜单条目是 viewport 的**平铺兄弟节点**，没有 per-section `<ul>`。新增 `schedFilterLabel()`（按文本精确定位「筛选会话 / Filter sessions」标题行）与 `seatSchedHideRow()`（每次 pass 都把该行 `insertBefore` 到标题的 `nextElementSibling` 位置，即区块第一行）；位置已正确时零写入。React 重排 viewport 子节点后，下一次同步 pass 会自动复坐 —— 只有一个锚点、一个结果。顺带删掉一段早已被注释掉的旧 seating 死代码。
-- 市场宣传图：本轮不改，`screenshots.json` 维持原有 9 张截图顺序（GIF 是误发到本插件的素材，已从包内移除）。
+- 市场宣传图：本轮不改，`screenshots.json` 维持原有 9 张截图顺序。
 - 生效方式：客户端改动 Ctrl+Shift+R（本次替换了 node_modules，建议彻底退出 DSH 再启动一次最稳）；市场首图需推 GitHub 后由官方快照链生效。
 - 适配标注：README 与市场条目统一标注「适配 DSH 内核 0.3.0-rc.2」（实机验证）；engines.dsh 保留 >=0.2.3-alpha.4，peerDependencies 范围已覆盖 0.3.x。
 
