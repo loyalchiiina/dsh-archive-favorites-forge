@@ -1,7 +1,7 @@
 # dsh-archive-favorites-forge
 
 **给 DSH 的对话管理工具箱，重点三件事：① 对话上锁护隐私 —— 领导或外人凑过来只看得到一把锁，输入口令（或解锁短语）才能看；② 撤回整轮（连同改过的文件一起快照回滚）与编辑重发；③ 收藏 + 复制 ID+路径。** 另外还有批量归档闲置对话、单条删除、快照清理等，全部挂在官方插槽上，不改官方一行代码。
-适配 DSH 内核 0.2.3-alpha.4。
+适配 DSH 内核 0.3.0-rc.2。
 
 **A conversation toolbox for DeepSeek Harness built around three things: ① lock a
 conversation for privacy so a boss or a passer-by only sees a lock; ② undo a whole
@@ -12,11 +12,18 @@ the shipped archive feature, editing no official file.
 
 [![npm](https://img.shields.io/badge/npm-dsh--archive--favorites--forge-cb3837?logo=npm)](https://www.npmjs.com/package/dsh-archive-favorites-forge)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-%E2%89%A5%200.2.3--alpha.4-4f46e5)](https://github.com/loyalchiiina/dsh-archive-favorites-forge)
+[![DSH](https://img.shields.io/badge/DSH-%E2%89%A5%200.3.0--rc.2-4f46e5)](https://github.com/loyalchiiina/dsh-archive-favorites-forge)
 
 [English](README.md) | 简体中文
 
 ---
+
+## 最近更新（1.7 → 1.9）
+
+- **左上角「归档助手」整页面板入口**：把原先藏在设置页里的归档助手整块界面移成独立整页，从左侧栏顶部的「归档助手」入口点开，入口图标用包内 logo 的黑白收纳盒版本，与侧栏风格一致。
+- **录屏更干净**：归档类对话在侧栏列表中默认隐藏名称，录演示时不再暴露会话标题。
+- **界面七语言**：中 / 英 / 日 / 韩 / 俄 / 德 / 法一键切换，默认跟随系统，选择持久化；拼接片段走安全翻译，不破坏变量占位符。
+- **响应式**：面板在窄窗口自动收拢为单列，按钮不换行、不横向滚动。
 
 ## 效果图
 

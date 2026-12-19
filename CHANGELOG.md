@@ -1,3 +1,85 @@
+## 1.9.0 — 2026-12-19 · 全界面七语言（中/英/日/韩/俄/德/法）+ 拼接片段安全翻译
+- **语言切换**：设置面板顶部新增语言下拉（跟随系统 / 简体中文 / English / 日本語 / 한국어 / Русский / Deutsch / Français），选择持久化到 localStorage（键 `aff-lang`），默认简体中文。
+- **翻译内核 `T(s)` / `TH(html)`**：`AFF_LANG==="zh"` 时 `T` 原样返回（中文零开销）；非中文按 148 个短片段键（" 个"、" 条"、" 天"、" 分钟"、"正在归档第 "、" 个快照文件 · " 等）最长优先切片翻译，拼接形态（如「500 个快照文件 · 128 条记录」）也能正确翻译。
+- **覆盖范围**：面板全部可见文案（标签、按钮、说明、表头、提示、确认框、toast）均走 `T`/`TH`；7 语言各 781 条词条，注入校验 missing / extra / emptyVal = 0，简体残留 = 0（日文同形汉字除外）。
+- **左侧栏入口（1.7.0 起保持）**：整个归档面板可从左侧导航「归档助手」入口点开，图标为收纳盒 logo 黑白版（stroke=currentColor，随深浅主题自动黑白）。
+- **响应式**：940px 单行不折；320px 窄宽允许换行但无横向滚动。
+- **生效方式**：本版发布 GitHub（源码）+ npm（`dsh-archive-favorites-forge@1.9.0`）；`lib/client.js` 为客户端 bundle，装好后需在应用内硬刷新（F5 / Ctrl+Shift+R）或彻底退出客户端再启动以加载新 bundle。
+## 1.8.12 — 2026-12-19 · 修复两个「隐藏对话名称」开关：漏遮、误遮置顶行、星号错位与造型不统一
+- **漏遮 / 刷新后漏行（React 换节点）**：旧版把标记打在内层文字节点、遇到已打标行直接跳过；React 重渲染换掉标题节点后标记留在旧节点，新文字照常露名，开着「录屏：隐藏对话名称」也会偶发露名。1.8.12 改为唯一入口 `applyNameMasks()`：每次先定位官方 `MarqueeText` 的 `_travel` 父级＝稳定标题盒，再全量重算 `data-dsh-aff-titlebox` / `data-dsh-aff-mask-record` / `data-dsh-aff-mask-archive`，不在当前行集合里的残留标记全部摘除；`MutationObserver` 无论开关状态都挂着，开关切换立即重算。
+- **误遮未归档行（尤其置顶行）**：归档开关原先按 `/archived` 的 `rawArchivedIds` 缓存判定，它可能包含已取消归档/置顶的过期 ID（上一拍 HTTP 缓存与官方侧栏不同源）。1.8.12 在 `apply` 最先订阅官方 `ctx.workspaces.list`，用与官方侧栏同一份 `getSnapshot().archivedSessionIds` 实时覆盖名称隐藏的 `archNameCache`；`/archived` 仅作冷启动兜底，store 就绪后永远以它为准。归档/取消归档/置顶状态一变即重新打标：只有当前真在归档集合里的行变星号，未归档的置顶行、普通行、定时任务行保持真名。
+- **星号错位 / 行被遮挡 / 字体相关异形**：彻底删除旧的叶子节点 `::after` 与圆点纹理方案。现在只给标题盒加状态属性，由内容相同的 CSS `::after { content:"*****" }` 画 5 个真正 ASCII 星号（Segoe UI / Microsoft YaHei UI / Arial 700、13px、`--dsw-alias-label-primary` 跟随深浅主题、`pointer-events:none`），原文字与子 span 全部透明去 mask/animation/transform。两个开关共用这一套星号；录屏开关管整个侧栏所有会话，归档开关只管真已归档行，同时开启仍只画一次。
+- **自测抓到的选择器陷阱**：CSS 分组 `A,B::after` 的伪元素只作用于最后一个选择器 B；录制态 A 的星号声明会落到标题盒本身（`position:absolute`）把行打塌。现对伪元素逐个写 `A::after,B::after`，签名升为 `aff-name-mask-v4-ascii-star`，旧 style 节点自动移除重建。
+- **验证**：`node --check` 通过；无 BOM；用官方真实 CSS 模块与 `MarqueeText / Rows / SessionRow` DOM 结构做 Playwright 回放（深/浅两主题 × 录屏/归档两模式，含 React 替换文字节点、hover、置顶、定时任务、空标题）。录屏开：10/10 行全部 `*****`；归档开：仅 3 行实时归档会话显示 `*****`，3 行置顶未归档与普通行保持真名；所有被遮标题盒原文 `rgba(0,0,0,0)`、星号伪元素可见且位置在标题盒内左侧居中，行高/行宽不被撑破。对照图与量测记录见 `D:\Temp\dsh-hidename-test\out\1.8.12\`。
+- **未改动**：左侧栏「归档助手」入口、设置页、归档/收藏/上锁等其它功能、宿主 `lib/index.js` 均未改；本次不发布 GitHub/npm。
+- **生效方式**：只改客户端 bundle `lib/client.js` + 版本记录，同步 desktop 实装后需 **Ctrl+Shift+R 硬刷新**（Ctrl+R 只从内存缓存重载，不重新读盘）；若客户端把 bundle 缓存在宿主启动期，彻底退出官方 DSH 客户端再启动一次最稳。
+
+## 1.8.11 — 2026-12-19 · 恢复左侧栏顶部「归档助手」入口，移除设置界面入口
+- **入口回到用户认可的左侧栏导航**：恢复 1.8.8 已验收的官方 `sidebar.panellist` 导航项（`id:"archive-favorites"`、`order:5`、标签「归档助手」），图标用包内原有 `ArchivePanelIcon` 收纳盒线稿（`currentColor`，深色主题白、浅色主题黑，随官方侧栏行高亮），点击经官方行按钮 `selectPanel` 打开 `main` 整页面板（`ArchivePanelPage`）。保留 `main`（`key:"archive-favorites"`）与 `openArchivePanel()`。
+- **原生置顶菜单**：恢复 `sidebar.panellist.actions` 空占位（返回 `null`，不画额外按钮），使官方的「更多 / 置顶 / 取消置顶」菜单可用；不是自绘入口、不改官方文件。
+- **彻底移除设置界面入口**：不再注册 `settings.section` 与 `settings.section.icon`，删除只为设置页服务的 `AffNavIcon` 及占用探测里的旧槽位名。归档界面统一只从左侧栏进入。
+- **不再使用品牌位**：`sidebar.brand.mark` / `sidebar.brand.name` 位于宿主 `aria-hidden` 的装饰区且套在「新建会话」按钮内，1.8.9 的该路线已废弃，1.8.11 无任何相关注册。用户所指的「左上角入口」= 官方左侧栏顶部的导航项，不是标题栏品牌 logo。
+- **保留后续修复**：1.8.9 的隐藏名称圆点纹理重构、1.8.8 及更早的全部功能与注册原样保留（本次只改入口注册、版本号和文档）。
+- **核验**：`node --check` 通过；无 BOM；静态扫描 `settings.section` / `settings.section.icon` / `sidebar.brand.*` / `AffNavIcon` 在 `lib/client.js` 中均 0 命中；`sidebar.panellist`、`sidebar.panellist.actions`、`main` 三类注册在；`npm pack --dry-run` 白名单校验；实装副本与源码 SHA256 一致。真实界面效果需重启官方客户端后由用户确认。
+- **生效方式**：改动位于客户端 bundle `lib/client.js` 与 `package.json` 版本。本机是官方桌面客户端（`.dsh-official` / desktop profile），插件由宿主预打包加载、无 HMR；须**彻底退出官方 DSH 客户端再启动**，仅在界面内刷新不够。实装路径 `C:\Users\<user>\.dsh-official\profiles\desktop\node_modules\dsh-archive-favorites-forge`。
+
+## 1.8.10 — 2026-12-19 · 回滚左上角入口，恢复「设置界面」入口
+- **回滚 1.8.9 的左上角品牌位入口**：用户反馈「刷新后入口不见了」，且明确要求「回到原来的方式」。1.8.9 把入口挂到宿主品牌位 `sidebar.brand.mark` / `sidebar.brand.name`（`priority:-10` 遮蔽官方 logo），该位在宿主里是 `aria-hidden` 装饰区、又套在「新建会话」按钮内，实际显示不可靠。1.8.10 移除这两个注入块。
+- **恢复设置界面入口**：重新启用 `settings.section`（`id:"archive-favorites"`，`order:24`，`label:"归档助手"`，组件 `ArchiveFavoritesSection`）与 `settings.section.icon`（`AffNavIcon` 收纳盒图标，避免宿主回退成通用齿轮）。入口回到「设置 → 归档助手」整页打开归档界面——本插件最早、最稳的入口形态。
+- **保留**：`main` 主面板注册（`key:"archive-favorites"`）与 `openArchivePanel()`（`ctx.layout.selectPanel`）不变。
+- **核验**：`node --check` 通过；实装 `lib/client.js` 与源码 SHA256 一致；无 BOM；`settings.section`/`settings.section.icon` 注册在、`sidebar.brand.mark` 已移除。
+- **生效方式**：改动在客户端 bundle `lib/client.js` + `package.json` 版本 → 需 **Ctrl+Shift+R 硬刷新**（Ctrl+R 只从内存缓存重载、不重新读盘）。实装路径 `C:\Users\<user>\.dsh-official\profiles\desktop\node_modules\dsh-archive-favorites-forge` 已同步；备份 `E:\DSH\work\backups\dsh-archive-favorites-forge\client.js.installed-before-1.8.10`。
+## 1.8.9 — 2026-12-19 · 设置界面整个搬到左上角入口（用当前黑白收纳盒 logo）
+- **入口搬家**：不再走 `sidebar.panellist` 侧栏导航列表，改挂宿主品牌位 `sidebar.brand.mark` / `sidebar.brand.name` 两个 single 插槽（`priority:-10` 遮蔽官方 logo 与字标；卸载即回退官方）。宽态与收起态都渲染，图标仍用 `ArchivePanelIcon`（黑白收纳盒线稿，`currentColor` 随深浅主题自动变黑/变白，尺寸由宿主 `size` 派生 = 24）。`main` 面板注册保留，点击（或键盘 Enter/空格）走 `ctx.layout.selectPanel("archive-favorites")` 直接打开归档设置整页。
+- **无嵌套按钮**：宽态 brand 外层是宿主 `<button>`（新建会话），入口用 `span[role=button][tabindex=0]`，点击/按键都 `stopPropagation`，不影响宿主按钮。
+- **核验**：宿主真实 SlotCore 实测 priority -10 遮蔽官方 0 生效；Playwright 回放（深浅主题）入口 24×24、颜色随主题、点击/Enter/空格三次都调 `selectPanel("archive-favorites")`、零报错。
+- **生效方式**：改动在客户端 bundle `lib/client.js` + `package.json` 版本 → 需 **Ctrl+Shift+R 硬刷新**。
+## 1.8.8 — 2026-12-19 · 修复「隐藏对话名称」个别对话没隐藏 + 造型怪异
+- **个别对话没隐藏（偶发、与行位置无关）**：根因有三条叠加 —— ① 旧代码给「打过标」的行直接跳过，React 重渲染把标题节点换成新节点后，旧标记留在旧节点上，新节点永远打不上标；② 标题是 `MarqueeText` 的两层 span（外层 `_text`、内层 `_travel` 装真文字），旧代码命中的是外层容器（含两侧空白、被 hover 的 `data-marquee` 写回 `mask-image`）而不是内层文字，hover 时宿主样式把 `color` 顶回来、`mask` 又盖在新节点上；③ observer 在开关关闭时不挂，之后从设置页打开开关时没有 observer 补标。现改为：每次重算 `titleTextNodeOfRow`（优先取内层 `_travel` 真文字节点）、先清旧节点标记再打新标记、observer 无论开关状态都先挂上、hover/focus 时补标。
+- **造型怪异（两个「没隐藏掉」其实是被宿主样式露出来的旧字形 / 缺字方块）**：旧方案的星号用 `::after + content('\2731')` 字符实现，依赖字体字形，且挂在 inline 元素上宽度随文字变化。现改为 **与字体无关的圆点纹理**：`radial-gradient` 平铺 11px 网格画 66×15 的可重复圆点，挂在外层标题容器（`position:relative; overflow:hidden`），彻底去掉字符实现与 `mask` 干扰；文字用 `color:transparent` + `-webkit-text-fill-color:transparent` 双写，子代 span 一并透传。
+- **验证（Playwright 夹具 + 截图）**：开关打开 4 行全部 `color: rgba(0,0,0,0)`，圆点位置固定；重渲染 / React 换文字节点 / hover 后均保持隐藏；关闭开关后标题文字立刻恢复可见（已核对关闭分支会清 `data-dsh-aff-hidename` 与节点标记）。
+- **生效方式**：改动都在客户端 bundle `lib/client.js` 与 `package.json`（版本号）→ 需 **Ctrl+Shift+R 硬刷新**（Ctrl+R 只从内存缓存重载、不重新读盘）；实装路径 `C:\Users\<user>\.dsh-official\profiles\desktop\node_modules\dsh-archive-favorites-forge` 已同步为同一份文件（原实装文件带 pnpm 硬链接，已解除链接后写入，store 原内容未动）；备份：`E:\DSH\work\backups\dsh-archive-favorites-forge\client.js.installed-1.8.7-before-1.8.8-20261219-134256.bak`。宿主端未改动，无需重启客户端。
+## 1.8.7 — 2026-12-19 · 修复两个名称隐藏开关的星号显示 bug
+- **录屏隐藏无星号（图1）**：`ensureHideNameStyle` 原只把标题文字 `color:transparent`，结果是空白、无符号。改为与「隐藏已归档对话名称」一致：标题透明 + 行内 `::after` 画 `*****`（`\2731×5`，10px，`--dsw-alias-label-secondary` 派生色跟随深浅主题），并关掉 Marquee 的 `mask-image` 防露底条。用户要求「不能空白、必须显示 * 号」。
+- **FF 等复合标题行未变（图1）**：`titleTextNodeOfRow` 原只认叶子节点，标题文字嵌在非叶子容器（带高亮/富文本/复合标题）时返回 null → 漏标。新增非叶子兜底：取「含文字且文本最短、无 svg 的非叶子」作候选，FF 这类行也能挂星号。
+- **已归档对话全空白无星号（图3）**：名称隐藏原用 `data-dsh-aff-arch`（=actionable，只含「可见且非空白」的已归档会话）判定，已归档但空白/不可见的行不在其中 → 漏标。宿主 `/archived` 新增 `rawArchivedIds`（真已归档全集，未过滤），客户端新增 `archNameCache` 与 `data-dsh-aff-archname` 标记，名称隐藏改用它判定；删除列表仍用 `archivedSessionIds`（actionable），语义不变。
+- **未归档对话误变星号（图2）**：随上一项一并修正——名称隐藏判定与 actionable 解耦后，只有真已归档行（`archNameCache`）打星号，未归档行不再被误标。
+## 1.8.6 — 2026-12-19 · 移除「删除消息」按钮（与撤销功能重叠）
+- **移除用户消息操作行的「删除消息」按钮**：它与「撤销此轮」底层走同一个 `rewindSession`（同会话遮蔽尾部），唯一差别只是「是否回滚文件」；而撤销对话框里已有「同时回滚已修改的文件」勾选框，取消勾选 = 只遮蔽对话保留文件，正是删除按钮的行为。两个按钮功能完全重叠、删除按钮无独立含义，故移除，操作行只保留「复制 / 撤销 / 编辑」三个按钮。
+## 1.8.5 — 2026-12-19 · 撤回不再污染上下文 + 空标题行也显示星号 + 死 ID 自动清理
+- **撤回消息不再污染上下文（核心）**：撤销此轮时插件往会话日志追加的 marker 原先带占位正文「（以上内容已撤回，模型不再看到这部分对话）」。宿主 `deriveEventMessage` 对 `user/message` 不做空 content 过滤，marker 必然进模型 —— 这就是「AI 知道你撤回了、但不知道撤回了什么」。1.8.5 把 marker 的 `content` 改为空数组 `[]`，请求适配层会丢弃空 content 的 user 消息，模型侧彻底看不到撤回痕迹；日志结构、surfaceOp、幂等分支均不变。
+- **界面隐藏撤回 marker 空行**：marker 行在对话流里会渲染成一条空 user 行，1.8.5 在 `applyShadowMarks` 里补一条判据 —— user/steering 行、无可见正文、且其后已无可见对话行 → 一并隐藏，界面不再出现空白气泡。
+- **空标题会话也显示星号**：`titleTextNodeOfRow` 原实现只取有文字的叶子节点，空标题会话返回 null 导致星号不渲染、显示空白。1.8.5 增加退化候选（首个非 SVG 叶子 / 首个叶子 / 首个 span），空标题行也能挂上 `data-dsh-aff-arch-title` 标记，星号正常显示。
+- **死 ID 自动清理**：归档 registry 的 `archivedSessionIds` 只增不减，宿主删会话只删目录不清列表，导致死 ID 累积（设置面板表格里出现空名字行）。1.8.5 新增 `sessionEntityExists` + `pruneArchivedIds` + `reconcileArchivedSet`，启动时对账、删除会话时同步剔除，死 ID 不再堆积。
+- **归档/取消归档按钮尺寸统一**：改用固定尺寸滑块 `HideSwitch`（34×18 轨道 + 14 圆钮），不再出现「隐藏」2 字与「取消隐藏」4 字宽度不一的问题。
+## 1.8.3 — 2026-12-18 · 隐藏统一用星号 * + 定时任务行也隐藏 + 三个开关按钮统一风格 + 移除设置界面入口
+- **隐藏符号统一为星号 `*`**：1.8.2 用圆点条 `●●●●●`，用户要求「所有隐藏统一用 * 号代替，不能没有符号也不能不是 * 号」。侧栏 `::after` 的 `content` 从 `\25CF×5` 改为 `\2731×5`（✱ 星号，10px）；设置面板 `SessionRow` 的 `nameShown` 从 `●●●●●` 改为 `*****`。两处口径一致。
+- **修复定时任务行（如 FF）没被隐藏**：此前名称隐藏只匹配 `data-dsh-aff-arch='1'`（已归档行），而定时任务行带的是 `data-dsh-aff-sched='1'`，且该标记只在「隐藏自动化任务」开关开启时才打。1.8.3 让 sched 标记与开关解耦（`applySchedHide` 只要会话与定时任务有关就打标记，`startSchedHide` 无条件拉一次清单、tick 不再以 `schedHide.on` 短路），名称隐藏的 CSS/标记选择器改为 `:is([data-dsh-aff-arch='1'],[data-dsh-aff-sched='1'])`，并在 `markRows` 里按 `schedHide.items` 现算兜底，确保 FF 这类定时任务行也显示星号。是否真正从侧栏隐藏仍由「隐藏自动化任务」开关决定，互不影响。
+- **三个隐藏开关按钮统一风格**：「录屏：隐藏对话名称」「隐藏已归档对话名称」「在侧栏隐藏未分组」三个开关，按钮文案精简为「隐藏 / 取消隐藏」（不再用「已隐藏 · 点此恢复」），「隐藏未分组」由整行大块 checkbox 卡片改为与其他按钮一致的紧凑 `BTN_STYLE` 按钮，开启态用成功色描边。
+- **移除设置界面「归档助手」入口**：用户要求统一从左侧栏「归档助手」入口进入，设置里不再重复。`settings.section` 的注册整段注释保留（可随时恢复），左侧栏 `sidebar.panellist` 入口不变。
+- 生效方式：仅改 `lib/client.js`（客户端 bundle）→ Ctrl+Shift+R 硬刷新，无需重启客户端。## 1.8.2 — 2026-12-18 · 隐藏已归档对话名称改为「圆点替代」+ 设置界面内会话名同步隐藏
+- **侧栏隐藏不再留白**：1.8.1 用 `visibility:hidden` 把已归档会话标题整块变空白，用户反馈「看起来不舒服」。1.8.2 改为把标题文字 `color:transparent`（关掉 Marquee 的 mask-image），再用 `::after` 在行内画一条圆点条 `●●●●●`（`content:'\25CF\25CF\25CF\25CF\25CF'`，9px、letter-spacing 1px、绝对定位不参与 ellipsis 测量），颜色走 `--dsw-alias-label-secondary`，自动跟随深/浅主题与选中态。行本身、图标、菜单按钮都保留，未归档对话不受影响。
+- **设置界面里也隐藏**：1.8.1 只隐藏了侧栏，插件设置面板各表格（收藏清单 / 批量归档 / 删除归档对话等，全部经 `SessionRow` 渲染）的「对话名称」列照旧显示真实标题。1.8.2 让 `SessionRow` 的 name 列读同一个开关（`readArchNameHideOn()`），开启时统一显示 `●●●●●`；切换开关时通过 `onArchNameHideChange` 订阅信号让整块面板立即重渲染（低开销，不挂 MutationObserver、不与列布局 bump 递归）。
+- 开关状态仍存 `localStorage dsh-aff-hide-archive-title`，重启保持；只影响显示，不删任何数据。开关卡片说明文案同步改为「圆点条 ●●●●●」口径。
+## 1.8.1 — 2026-12-18 · 左侧入口维持黑白收纳盒线稿（鲸鱼误改已回滚）+ 新增「隐藏已归档对话名称」开关
+- **新开关「隐藏已归档对话名称」**：设置 → 其他设置里新增卡片。开启后，侧栏里被归档（data-dsh-aff-arch="1"）的会话行标题变空白（visibility:hidden，关掉 Marquee 的 mask-image），行本身、图标、菜单按钮都保留，未归档对话不受影响；只影响显示、不删数据。开关状态存 localStorage dsh-aff-hide-archive-title，重启保持。
+- **入口图标：维持 1.7.0 收纳盒线稿 SVG（1.8.1 曾误换为白底鲸鱼，已按用户要求还原）**。1.8.1 曾把左侧入口改成 logo 包里的 logo-mono.png（白底圆角方块+黑鲸鱼，位图），用户反馈「不是谁让你用这个图标得」——用户要的「原来图标是对的」= 1.7.0 的收纳盒线稿（currentColor 透明底、随主题自动黑白）。已回滚 ArchivePanelIcon 为 1.7.0 原三路径 SVG，并删除 AFF_MONO_LOGO_B64/AFF_LOGO_DATA_URI 常量。
+- **快速上手帮助胶囊**：把原来胶囊里的「?」换成与入口同款的黑白收纳盒线稿矢量 helpGlyph(12)（currentColor、透明底、随主题/展开态变色），▸ 箭头保留。
+- 实装同步：desktop profile 的 node_modules 已覆盖为 1.8.1（lib/client.js、package.json、CHANGELOG.md）。
+- 生效方式：客户端 bundle 改动 → Ctrl+Shift+R 硬刷新（宿主无改动，不必重启客户端）。
+## 1.8.0 — 2026-12-18 · 快速上手去 emoji + 按钮美化 + 录屏隐藏对话名称
+- **去掉「快速上手」卡片的 emoji 图标**（📚🗂🔒🗃↩🛡☰↔⟳ 等 9 个），卡片首行只留加粗标题，界面更干净。
+- **美化展开按钮**：每卡右侧「?」帮助按钮与顶部「全部展开 / 全部收起」换成精致胶囊样式（圆角 999px、加粗、hover 过渡、展开态用品牌色高亮），并去掉生硬的 ▸ 箭头比例（缩小到 9px、加 0.18s 缓动旋转）。
+- **新功能：录屏用「一键隐藏对话名称」**——在「其他设置 → 最近对话」卡片底部新增开关。开启后侧栏每个会话行的标题文字变透明（图标、星标、菜单按钮、行高布局全部保留），录屏时不暴露对话内容；只影响显示，不删除任何数据。开关状态存 localStorage，重启后保持。
+- 生效方式：客户端 bundle 改动 → Ctrl+Shift+R 硬刷新；本次同时更换了 node_modules 实装副本，建议彻底退出 DSH 客户端再启动一次最稳。
+
+## 1.7.0 — 2026-12-18 · 归档助手新增左侧栏入口（整页面板）
+- 新功能：把「归档助手」从仅设置页内嵌，升级为**左侧栏独立入口**——与技能、MCP、上下文洞察、插件市场等并列，图标用插件收纳盒 logo 的黑白版（`currentColor` 描边，跟随主题深浅自动反色）。
+- 实现：注册 `main` 面板（`key: archive-favorites`，整页渲染归档/收藏全量界面）+ `sidebar.panellist` 入口（`id: archive-favorites`，`order: 5`，label「归档助手」），`exports.inject` 增加 `layout`。点击左侧图标即切到整页面板。
+- **移除设置页入口**：用户要求以后统一从左侧栏进入，不再在「设置」里重复放一个「归档助手」入口（`settings.section.icon` 注册已注释，可随时恢复）。
+- **入口可收起**：注册一个空占位到 `sidebar.panellist.actions`，使侧栏「更多 / ⋯」菜单出现；用户可在其中把「归档助手」unpin（隐藏进「更多」菜单）或重新 pin 回侧栏。pin 选择为宿主内存态，插件重载后重置。
+- 生效方式：客户端 bundle 改动 → Ctrl+Shift+R 硬刷新；本次同时更换了 node_modules 实装副本，建议彻底退出 DSH 客户端再启动一次最稳。
+
 ## 1.6.5 — 2026-12-16 · 市场首图改为整段录屏 GIF（动画）
 - 市场宣传图：`screenshots.json` 第一位改为 `assets/00-market-demo.gif`（用户提供的 1280×720 整段录屏，14.9 MB）。为守住市场「1~8 张」上限，列表保留 GIF + 7 张 PNG（尾部移掉 `10-snapshot-cleanup.png`、`13-favourites-list.png`，文件仍在 `assets/`，README 引用不受影响）。
 - 与 1.6.4 的关系：1.6.4 已发布但未含 GIF；本版只改宣传图清单，代码与 1.6.4 完全一致。

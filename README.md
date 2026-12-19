@@ -14,11 +14,18 @@ feature. It edits **no official file**.
 
 [![npm](https://img.shields.io/badge/npm-dsh--archive--favorites--forge-cb3837?logo=npm)](https://www.npmjs.com/package/dsh-archive-favorites-forge)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-%E2%89%A5%200.2.3--alpha.4-4f46e5)](https://github.com/loyalchiiina/dsh-archive-favorites-forge)
+[![DSH](https://img.shields.io/badge/DSH-%E2%89%A5%200.3.0--rc.2-4f46e5)](https://github.com/loyalchiiina/dsh-archive-favorites-forge)
 
 English | [简体中文](README.zh.md)
 
 ---
+
+## What's new (1.7 → 1.9)
+
+- **Top-left "Archive Assistant" full-page entry**: the whole archive-assistant UI that used to live inside Settings is now a standalone page, opened from the "Archive Assistant" item at the top of the left sidebar, using the monochrome box icon from the bundled logo and matching the sidebar style.
+- **Cleaner screen recordings**: archived conversations hide their titles in the sidebar list, so demo recordings no longer reveal session names.
+- **Seven-language UI**: switch between zh / en / ja / ko / ru / de / fr in one click; defaults to the system language and persists the choice; concatenated fragments use safe translation that never breaks placeholders.
+- **Responsive**: the panel collapses to a single column in narrow windows; buttons never wrap and never scroll horizontally.
 
 ## Screenshots
 
