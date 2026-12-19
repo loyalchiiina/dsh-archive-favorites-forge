@@ -1,3 +1,10 @@
+## 1.9.1 — 2026-12-19 · 修复左侧栏「归档助手」入口语言与宿主/面板不对应
+- **根因**：入口 `label` 走插件自研 `T()`（依赖 `AFF_LANG`＝localStorage 或 `<html lang>` 猜测），与宿主真实 UI 语言脱钩，宿主切换界面语言时入口不跟随，且猜测源常与宿主不一致，表现为「中文界面显示英文、英文界面显示中文」。
+- **修复**：入口文案改为实时读宿主当前 locale（`affEntryName()` 优先 `ctx.locale.getSnapshot().active`，再退 `window.__DSH_LOCALE__` / `<html lang>` / `navigator.language`），与 `dsh-skill-browser` 同源；面板在「未手选语言」时也订阅 `ctx.locale` 跟随宿主，保证默认情况下入口与面板语言一致。支持 zh/en/ru/ja/es/fr/de/pt，宿主语言不在译表（如 ko）时入口退英文。
+- **关键补充**：原 `exports.inject` 未声明 `locale` 服务，`ctx.locale` 为 undefined，导致探测恒退到 `<html lang>`（=zh）而「全程中文」；本次把 `locale` 加入注入清单后入口/面板方能真正读到宿主当前语言。
+- **未改动**：面板其余功能、翻译内核 `T/TH`、归档/收藏/上锁逻辑、宿主 `lib/index.js` 均未改。
+- **生效方式**：只改客户端 bundle `lib/client.js` + 版本记录；已同步 desktop 实装，需**彻底退出 DSH 客户端再启动**（客户端 bundle 在启动时加载，Ctrl+R 只重载内存缓存）。
+
 ## 1.9.0 — 2026-12-19 · 全界面七语言（中/英/日/韩/俄/德/法）+ 拼接片段安全翻译
 - **语言切换**：设置面板顶部新增语言下拉（跟随系统 / 简体中文 / English / 日本語 / 한국어 / Русский / Deutsch / Français），选择持久化到 localStorage（键 `aff-lang`），默认简体中文。
 - **翻译内核 `T(s)` / `TH(html)`**：`AFF_LANG==="zh"` 时 `T` 原样返回（中文零开销）；非中文按 148 个短片段键（" 个"、" 条"、" 天"、" 分钟"、"正在归档第 "、" 个快照文件 · " 等）最长优先切片翻译，拼接形态（如「500 个快照文件 · 128 条记录」）也能正确翻译。

@@ -22,9 +22,10 @@ English | [简体中文](README.zh.md)
 
 ## What's new (1.7 → 1.9)
 
+- **Entry language now follows the host UI (1.9.1)**: the “Archive Assistant” sidebar entry tracks the client’s active language (zh / en / ru / ja / es / fr / de / pt) instead of staying Chinese.
 - **Top-left "Archive Assistant" full-page entry**: the whole archive-assistant UI that used to live inside Settings is now a standalone page, opened from the "Archive Assistant" item at the top of the left sidebar, using the monochrome box icon from the bundled logo and matching the sidebar style.
 - **Cleaner screen recordings**: archived conversations hide their titles in the sidebar list, so demo recordings no longer reveal session names.
-- **Seven-language UI**: switch between zh / en / ja / ko / ru / de / fr in one click; defaults to the system language and persists the choice; concatenated fragments use safe translation that never breaks placeholders.
+- **Eight-language UI**: switch between zh / en / ru / ja / es / fr / de / pt in one click; defaults to the system language and persists the choice; concatenated fragments use safe translation that never breaks placeholders.
 - **Responsive**: the panel collapses to a single column in narrow windows; buttons never wrap and never scroll horizontally.
 
 ## Screenshots
