@@ -1,3 +1,14 @@
+## 1.9.2 — 2026-12-23 · 修复「撤回」误撤一大段历史（一次撤掉几十轮）+ 撤销标记空 content + 顶部栏语言下拉与按钮不等高
+- **撤回越界（严重）**：点「撤回」时 turn 号解析错，会从很早一条消息起整段遮蔽——用户看到「这条以上全被撤回」。
+- **根因**：客户端 `resolveHumanTurn()` 的第三级兜底把「最近若干条动作行里的 DOM 序号 + 1」当成 turn 号；历史消息被虚拟化/懒加载时 DOM 只剩最近几条，这个序号与真实 turn 毫无关系（实测被解析成 turn=12，真实是 turn=37）。
+- **修复**：删除该 DOM 序号兜底，解析不到 `data-chat-turn` 就返回 `NaN`；`scan()` 里 `Number.isSafeInteger(turn)` 不成立即不渲染按钮——**宁可没有按钮，也不能撤错**。
+- **撤销标记空 content（隐藏缺陷）**：`lib/index.js` 的 rewind marker 原本 `content: []`，v4 validator 会丢弃/拒收空 content 的 `user/message`，撤销标记可能白写。改为带一句短文本「（已撤回：这一轮之后的内容已被移除，请忽略它们）」。仓库自带 `test/probe-rewind.mjs` 由 **112 pass / 2 fail → 114 pass / 0 fail（ALL GREEN）**。
+- **确认框回显**：撤销确认框新增「这一轮的开头消息是：『…』」，点错一眼看得出撤哪一轮。
+- **实测证据（本机全库审计，23 次 `session-rewind`）**：其中 **8 次 startSeq 跨过了多个 turn**（正常应 span=0）。最严重三例：`fdf2d859` turn 5→239（跨 234 轮、遮蔽 2569 条事件 / 68 条用户消息）、同会话另一处 turn 16→170（跨 154 轮）、`89803101` turn 909→938（跨 29 轮）。用户报的 `90dd8947` 为 turn 12→37（跨 25 轮、遮蔽 248 条事件）。
+- **同时修（顶部栏对齐）**：语言下拉原写死 `height:29px`，125% 缩放下只画出 31px 而旁边按钮 39px（上下各差 4px）。改为 `align-self:stretch` 由 flex 行高决定高度，与按钮严格同高（实测四项全 30px、单行不换行、无横向溢出）。
+- **未改动**：宿主路由、归档/收藏/上锁、翻译内核、`files` 白名单。
+- **生效方式**：`lib/index.js` + `lib/client.js` 都改了 → 装好后**彻底退出 DSH 客户端再启动**（宿主端与客户端 bundle 都在启动时从磁盘加载；Ctrl+R 只重载内存缓存，对 index.js 无效）。
+
 ## 1.9.1 — 2026-12-19 · 修复左侧栏「归档助手」入口语言与宿主/面板不对应
 - **根因**：入口 `label` 走插件自研 `T()`（依赖 `AFF_LANG`＝localStorage 或 `<html lang>` 猜测），与宿主真实 UI 语言脱钩，宿主切换界面语言时入口不跟随，且猜测源常与宿主不一致，表现为「中文界面显示英文、英文界面显示中文」。
 - **修复**：入口文案改为实时读宿主当前 locale（`affEntryName()` 优先 `ctx.locale.getSnapshot().active`，再退 `window.__DSH_LOCALE__` / `<html lang>` / `navigator.language`），与 `dsh-skill-browser` 同源；面板在「未手选语言」时也订阅 `ctx.locale` 跟随宿主，保证默认情况下入口与面板语言一致。支持 zh/en/ru/ja/es/fr/de/pt，宿主语言不在译表（如 ko）时入口退英文。
